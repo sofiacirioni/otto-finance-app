@@ -23,36 +23,36 @@ App móvil para iOS y Android, hecha con Expo (React Native) y TypeScript. Si m�
 
 ## Stack técnico
 
-| Capa | Elección | Para qué |
-| --- | --- | --- |
-| App móvil | Expo (React Native) + TypeScript + Expo Router | iOS y Android con un solo código |
-| UI | NativeWind + Reanimated | Interfaz con los tokens del sistema de diseño, animaciones suaves |
-| Tipografía | Fredoka (títulos y montos grandes) + Rubik (texto), vía `@expo-google-fonts` | Estilo redondeado y legible |
-| Mascotas | Etapa 1: SVG con `react-native-svg`. Etapa 2: Rive (runtime para React Native) | Expresiones fijas primero, animación con estados después |
-| Base de datos y login | Supabase (PostgreSQL + Auth + Storage + Edge Functions) | Datos relacionales, aislamiento por usuario (RLS) |
-| Esquema | Migraciones con Supabase CLI + tipos TypeScript generados | Esquema tipado y versionado |
-| Validación | Zod | Formularios, API y respuestas de la IA |
-| IA | API de Claude (u OpenAI), llamada desde Edge Functions | Registro por lenguaje natural, preguntas, categorización. Las claves nunca viajan en la app |
-| Voz | Grabación con expo-audio + transcripción en el servidor (Whisper o similar) | Audio a texto en español rioplatense |
-| Noticias | LLM con búsqueda web y citas | Resumen económico con fuentes enlazadas |
-| Cotizaciones | API pública de cotizaciones del dólar | Pasar USD a ARS en el patrimonio total |
-| Gráficos | Victory Native | Reportes y evolución del patrimonio |
-| Tareas programadas | Supabase Cron | Noticias, cotizaciones, recordatorios |
-| Widgets y notificaciones | expo-widgets + expo-notifications | Saldo y registro rápido en la pantalla de inicio, recordatorios |
-| Calidad | ESLint, Prettier, Jest, Maestro (end-to-end), GitHub Actions | Estilo uniforme, tests y CI en cada PR |
-| Builds | EAS Build + EAS Update | APK, TestFlight y actualizaciones sin pasar por la tienda |
+| Capa                     | Elección                                                                       | Para qué                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| App móvil                | Expo (React Native) + TypeScript + Expo Router                                 | iOS y Android con un solo código                                                            |
+| UI                       | NativeWind + Reanimated                                                        | Interfaz con los tokens del sistema de diseño, animaciones suaves                           |
+| Tipografía               | Fredoka (títulos y montos grandes) + Rubik (texto), vía `@expo-google-fonts`   | Estilo redondeado y legible                                                                 |
+| Mascotas                 | Etapa 1: SVG con `react-native-svg`. Etapa 2: Rive (runtime para React Native) | Expresiones fijas primero, animación con estados después                                    |
+| Base de datos y login    | Supabase (PostgreSQL + Auth + Storage + Edge Functions)                        | Datos relacionales, aislamiento por usuario (RLS)                                           |
+| Esquema                  | Migraciones con Supabase CLI + tipos TypeScript generados                      | Esquema tipado y versionado                                                                 |
+| Validación               | Zod                                                                            | Formularios, API y respuestas de la IA                                                      |
+| IA                       | API de Claude (u OpenAI), llamada desde Edge Functions                         | Registro por lenguaje natural, preguntas, categorización. Las claves nunca viajan en la app |
+| Voz                      | Grabación con expo-audio + transcripción en el servidor (Whisper o similar)    | Audio a texto en español rioplatense                                                        |
+| Noticias                 | LLM con búsqueda web y citas                                                   | Resumen económico con fuentes enlazadas                                                     |
+| Cotizaciones             | API pública de cotizaciones del dólar                                          | Pasar USD a ARS en el patrimonio total                                                      |
+| Gráficos                 | Victory Native                                                                 | Reportes y evolución del patrimonio                                                         |
+| Tareas programadas       | Supabase Cron                                                                  | Noticias, cotizaciones, recordatorios                                                       |
+| Widgets y notificaciones | expo-widgets + expo-notifications                                              | Saldo y registro rápido en la pantalla de inicio, recordatorios                             |
+| Calidad                  | ESLint, Prettier, Jest, Maestro (end-to-end), GitHub Actions                   | Estilo uniforme, tests y CI en cada PR                                                      |
+| Builds                   | EAS Build + EAS Update                                                         | APK, TestFlight y actualizaciones sin pasar por la tienda                                   |
 
 ## Navegación y secciones
 
 Barra inferior, de izquierda a derecha: **Inicio · Perfil · ( + ) · Resumen · Otto**. Las secciones más frecuentes (Resumen y la mascota) quedan del lado del pulgar. Cada ícono lleva su nombre debajo. La pestaña de la mascota toma el nombre del tema activo (Otto, Mike, Saku o Pepe).
 
-| Sección | Contenido | Etapa |
-| --- | --- | --- |
-| Inicio | Patrimonio total, ingresos y egresos del mes, pestañas por cuenta, últimos movimientos | 1 |
-| Perfil | Ajustes y datos del usuario (ver abajo) | 1 |
-| + Registrar | Registro manual, por texto o por voz (ver "Registrar") | 1 manual, 2 IA |
-| Resumen | Pasado: ingresos y egresos por período y categoría, con gráficos. Próximos meses: proyecciones (cuotas de tarjeta, suscripciones). Más adelante: presupuestos por categoría | 2 y 3 |
-| Mascota (Otto) | Resumen de noticias con fuentes y chat sobre tus finanzas | 2 chat, 4 noticias |
+| Sección        | Contenido                                                                                                                                                                   | Etapa              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Inicio         | Patrimonio total, ingresos y egresos del mes, pestañas por cuenta, últimos movimientos                                                                                      | 1                  |
+| Perfil         | Ajustes y datos del usuario (ver abajo)                                                                                                                                     | 1                  |
+| + Registrar    | Registro manual, por texto o por voz (ver "Registrar")                                                                                                                      | 1 manual, 2 IA     |
+| Resumen        | Pasado: ingresos y egresos por período y categoría, con gráficos. Próximos meses: proyecciones (cuotas de tarjeta, suscripciones). Más adelante: presupuestos por categoría | 2 y 3              |
+| Mascota (Otto) | Resumen de noticias con fuentes y chat sobre tus finanzas                                                                                                                   | 2 chat, 4 noticias |
 
 **Desde Inicio:** detalle de cuenta (historial), agregar cuenta, detalle de movimiento (editar o anular), transferencia entre cuentas propias, buscar y filtrar movimientos (posterior).
 
@@ -82,19 +82,19 @@ Cuatro mascotas, cada una con su tema de color: **Otto** (oso, tema por defecto;
 - El tema se elige en Perfil. Cambia colores, mascota, decoración y fondo con patrón. En Figma lo maneja la variable `mascot`; en código, un contexto de tema.
 - **Expresiones** (componente `Pet`, propiedades Name × Expresion):
 
-| Expresión | Cuándo aparece |
-| --- | --- |
-| Default | Estado normal |
-| Greeting | Bienvenida, login, primer ingreso del día |
-| Listening | Modo voz, mientras graba |
-| Thinking | Mientras la IA procesa |
-| Explaining | Pestaña de la mascota: noticias y respuestas |
-| Pampered | Al tocar a la mascota (caricia) |
-| Overspend | Una categoría supera lo habitual o el presupuesto |
-| Confused | "No te entendí" |
-| Cheers | Al registrar o al lograr algo |
-| Error | Algo salió mal |
-| Offline | Sin conexión |
+| Expresión  | Cuándo aparece                                    |
+| ---------- | ------------------------------------------------- |
+| Default    | Estado normal                                     |
+| Greeting   | Bienvenida, login, primer ingreso del día         |
+| Listening  | Modo voz, mientras graba                          |
+| Thinking   | Mientras la IA procesa                            |
+| Explaining | Pestaña de la mascota: noticias y respuestas      |
+| Pampered   | Al tocar a la mascota (caricia)                   |
+| Overspend  | Una categoría supera lo habitual o el presupuesto |
+| Confused   | "No te entendí"                                   |
+| Cheers     | Al registrar o al lograr algo                     |
+| Error      | Algo salió mal                                    |
+| Offline    | Sin conexión                                      |
 
 - **Accesorios** (componente aparte `Accessory`): gorro de cumpleaños y de Navidad, combinables con cualquier expresión.
 - **Ideas para más adelante:** modo dormido al abrir la app después de medianoche; modo vacaciones (descartado por ahora).
@@ -117,6 +117,7 @@ Definido en Figma. El código usa los mismos nombres.
 Cada fuente de datos es un **conector** intercambiable (manual, importación de archivos, mails, Open Finance en el futuro). Todo lo que entra pasa por el mismo formato y termina en un único libro contable.
 
 **Modelo de datos** (detalle en `docs/decisiones/0002-esquema-base-doble-partida.md` y `0003-broker-cambio-de-moneda-pendientes.md`):
+
 - Doble partida: `profiles`, `accounts`, `categories`, `transactions`, `entries`. Los asientos de cada transacción suman cero por moneda.
 - Una transferencia entre cuentas propias es un movimiento entre cuentas, no un gasto. Pagar el resumen de la tarjeta también.
 - Montos en enteros (centavos) y moneda por cuenta (ARS, USD). Nunca `float` para plata.
@@ -124,12 +125,14 @@ Cada fuente de datos es un **conector** intercambiable (manual, importación de 
 - Cada movimiento guarda su origen (`manual`, `import`, `email`, `assistant`) y un identificador externo para evitar duplicados.
 
 **Asistente (texto o voz):**
+
 1. Si es voz, el audio se transcribe en el servidor.
 2. El texto va al LLM con herramientas: `registrar_movimiento` (prepara la tarjeta para confirmar; la propuesta no se guarda hasta que el usuario confirma) y herramientas de consulta (`consultar_movimientos`, `resumen_por_categoria`, `saldo_de_cuentas`).
 3. El modelo distingue registro de consulta. Las consultas usan SQL real: la IA no inventa números, solo interpreta y redacta.
 4. Las respuestas se validan con Zod.
 
 **Buenas prácticas:**
+
 - Carpetas por funcionalidad (`src/features/<nombre>/{ui,domain,data}`); `src/app/` solo para rutas.
 - `CLAUDE.md` con convenciones; esta especificación como referencia de alcance.
 - Una rama y un PR por funcionalidad, conventional commits y CI con lint, tipos y tests.
@@ -195,6 +198,7 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 ## Fuera de alcance y riesgos
 
 **Fuera de alcance**
+
 - Conexión directa con bancos y billeteras: depende de Open Finance, que en Argentina todavía no funciona.
 - Scraping del home banking con usuario y contraseña, y conexión con brokers por API con credenciales del usuario.
 - Tenencias del broker (acciones, bonos, cedears): hasta que haya un ADR propio.
@@ -204,12 +208,12 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 
 **Riesgos**
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Cambia el formato de los CSV o de los mails de un banco | Un parser por fuente, con tests sobre archivos de ejemplo |
-| La IA interpreta mal un monto o una cuenta | Siempre completa la tarjeta y el usuario confirma; validación con Zod |
-| Costo de las APIs de IA | Modelos chicos para categorizar, límite de uso por usuario, noticias generadas una vez al día |
-| Datos financieros sensibles | RLS, funciones con `auth.uid()`, tokens cifrados, permisos mínimos |
+| Riesgo                                                  | Mitigación                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Cambia el formato de los CSV o de los mails de un banco | Un parser por fuente, con tests sobre archivos de ejemplo                                     |
+| La IA interpreta mal un monto o una cuenta              | Siempre completa la tarjeta y el usuario confirma; validación con Zod                         |
+| Costo de las APIs de IA                                 | Modelos chicos para categorizar, límite de uso por usuario, noticias generadas una vez al día |
+| Datos financieros sensibles                             | RLS, funciones con `auth.uid()`, tokens cifrados, permisos mínimos                            |
 
 **Open Finance:** sistema regulado por el BCRA (Decreto 353/2025) en el que el usuario autoriza a una app a leer sus datos bancarios por una API oficial. Para bancos y billeteras todavía no tiene fecha, así que no se programa ahora: queda prevista la interfaz de conectores.
 
