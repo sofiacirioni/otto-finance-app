@@ -19,6 +19,8 @@
     "reset-project": "node ./scripts/reset-project.js"
   },
   "dependencies": {
+    "@expo-google-fonts/fredoka": "^0.4.1",
+    "@expo-google-fonts/rubik": "^0.4.2",
     "@expo/ui": "~58.0.29",
     "@supabase/supabase-js": "^2.119.2",
     "expo": "~58.0.26",
@@ -35,9 +37,11 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "nativewind": "5.0.0-rc.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-css": "4.0.0-rc.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
@@ -47,8 +51,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.1.12",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "30.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -56,8 +62,11 @@
     "eslint-plugin-prettier": "^5.5.7",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.15",
+    "lightningcss": "1.30.1",
+    "postcss": "8.5.35",
     "prettier": "^3.10.1",
     "supabase": "^3.4.0",
+    "tailwindcss": "4.1.12",
     "typescript": "~6.0.3"
   },
   "jest": {
@@ -69,5 +78,8 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     }
+  },
+  "overrides": {
+    "lightningcss": "1.30.1"
   }
 }
