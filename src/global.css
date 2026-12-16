@@ -1,0 +1,130 @@
+/*
+ * Proyección de src/constants/tokens.ts para NativeWind. No editar a mano sin cambiar tokens.ts:
+ * src/constants/__tests__/global-css.test.ts verifica que coincidan.
+ * Ver docs/decisiones/0004-sistema-de-temas-nativewind.md.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+@import 'nativewind/theme';
+
+@theme {
+  /* Solo existen los tokens de Figma: se borran la paleta, escalas y fuentes por defecto.
+   * El espaciado no se borra: tailwindcss-safe-area (vía nativewind/theme) necesita `--spacing`. */
+  --color-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --shadow-*: initial;
+
+  /* Theme: valores del tema Otto (default). ThemeProvider los reemplaza en tiempo de ejecución. */
+  --color-text-primary: #461302;
+  --color-text-secondary: #8f5f3f;
+  --color-text-inverse: #fafafa;
+  --color-text-disabled: #ffab20;
+  --color-text-link: #2a6974;
+  --color-text-link-subtle: #dd6202;
+  --color-border-primary: #461302;
+  --color-border-disabled: #ffd97f;
+  --color-border-textarea-active: #ffab20;
+  --color-background-primary: #ffd97f;
+  --color-background-primary-pressed: #ffc34a;
+  --color-background-primary-disabled: #ffeec6;
+  --color-background-accent: #dd6202;
+  --color-background-surface: #fafafa;
+  --color-background-overlay: #461302cc;
+  --color-shadow-primary: #ffd97f;
+  --color-status-positive: #556922;
+  --color-status-negative: #bc2219;
+  --color-icon-primary: #461302;
+  --color-icon-secondary: #8f5f3f;
+  --color-tag-blue-bg: #d9f3f4;
+  --color-tag-blue-text: #2a6974;
+  --color-tag-yellow-bg: #ffd97f;
+  --color-tag-yellow-text: #461302;
+  --color-tag-green-bg: #eef4d3;
+  --color-tag-green-text: #556922;
+  --color-tag-pink-bg: #ffe3e1;
+  --color-tag-pink-text: #bc2219;
+
+  /* Dimensions: space/* con la numeración de Tailwind (1 paso = 4 px, en px porque en nativo
+   * el rem no es 16). Solo se usan los pasos 1, 2, 3, 4, 6, 8 y 12: lo verifica
+   * src/constants/__tests__/spacing-classes.test.ts. */
+  --spacing: 4px;
+
+  /* Dimensions: radius/* */
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+  --radius-full: 999px;
+
+  /* Estilo de efecto solid-shadow */
+  --shadow-solid: -7px 7px 0px 0px var(--color-shadow-primary);
+
+  /* Fuentes: una familia por peso */
+  --font-fredoka-semibold: 'Fredoka_600SemiBold';
+  --font-fredoka-bold: 'Fredoka_700Bold';
+  --font-rubik-light: 'Rubik_300Light';
+  --font-rubik-regular: 'Rubik_400Regular';
+  --font-rubik-medium: 'Rubik_500Medium';
+  --font-rubik-semibold: 'Rubik_600SemiBold';
+
+  /* Estilos de texto: tamaño e interlineado (la familia la pone el componente Text).
+   * El interlineado va como proporción (px de Figma / tamaño), no en px: react-native-css
+   * 4.0.0-rc.1 pierde la unidad al resolver `var(--tw-leading, …)` y lo multiplica por el
+   * tamaño de fuente. Ver ADR 0004. */
+  --text-display: 40px;
+  --text-display--line-height: 1.2;
+  --text-title-1: 32px;
+  --text-title-1--line-height: 1.25;
+  --text-title-2: 24px;
+  --text-title-2--line-height: 1.33333;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 1.4;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-smaller-body: 14px;
+  --text-smaller-body--line-height: 1.42857;
+  --text-tags: 12px;
+  --text-tags--line-height: 1.33333;
+  --text-buttons: 16px;
+  --text-buttons--line-height: 1.25;
+  --text-numbers: 16px;
+  --text-numbers--line-height: 1.5;
+  --text-body-links: 14px;
+  --text-body-links--line-height: 1.42857;
+  --text-legales: 12px;
+  --text-legales--line-height: 1.33333;
+}
+
+/* Los colores también en :root, como pide NativeWind v5 para variables que cambian en ejecución. */
+:root {
+  --color-text-primary: #461302;
+  --color-text-secondary: #8f5f3f;
+  --color-text-inverse: #fafafa;
+  --color-text-disabled: #ffab20;
+  --color-text-link: #2a6974;
+  --color-text-link-subtle: #dd6202;
+  --color-border-primary: #461302;
+  --color-border-disabled: #ffd97f;
+  --color-border-textarea-active: #ffab20;
+  --color-background-primary: #ffd97f;
+  --color-background-primary-pressed: #ffc34a;
+  --color-background-primary-disabled: #ffeec6;
+  --color-background-accent: #dd6202;
+  --color-background-surface: #fafafa;
+  --color-background-overlay: #461302cc;
+  --color-shadow-primary: #ffd97f;
+  --color-status-positive: #556922;
+  --color-status-negative: #bc2219;
+  --color-icon-primary: #461302;
+  --color-icon-secondary: #8f5f3f;
+  --color-tag-blue-bg: #d9f3f4;
+  --color-tag-blue-text: #2a6974;
+  --color-tag-yellow-bg: #ffd97f;
+  --color-tag-yellow-text: #461302;
+  --color-tag-green-bg: #eef4d3;
+  --color-tag-green-text: #556922;
+  --color-tag-pink-bg: #ffe3e1;
+  --color-tag-pink-text: #bc2219;
+}
