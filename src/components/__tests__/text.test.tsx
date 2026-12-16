@@ -2,7 +2,7 @@ import { render } from '@testing-library/react-native';
 
 import { typography, type TextVariant } from '@/constants/tokens';
 
-import { Text, textVariantClassNames } from '../text';
+import { Text, textClassNames, textVariantClassNames } from '../text';
 
 describe('Text', () => {
   it('cada variante usa la familia y el tamaño de su estilo de Figma', () => {
@@ -15,6 +15,23 @@ describe('Text', () => {
       expect(classes).toContain(`text-${variant}`);
       expect(classes.includes('underline')).toBe('underline' in style);
     }
+  });
+
+  it('usa text/primary si no se pasa otro color', () => {
+    expect(textClassNames('body').split(' ')).toContain('text-text-primary');
+    expect(textClassNames('body', 'mt-2').split(' ')).toContain('text-text-primary');
+  });
+
+  it('no agrega text/primary si className trae un color del tema', () => {
+    for (const color of ['text-text-link', 'text-text-inverse', 'text-status-negative']) {
+      const classes = textClassNames('buttons', color).split(' ');
+      expect(classes).toContain(color);
+      expect(classes).not.toContain('text-text-primary');
+    }
+  });
+
+  it('un estilo de texto en className no cuenta como color', () => {
+    expect(textClassNames('body', 'text-legales').split(' ')).toContain('text-text-primary');
   });
 
   it('numbers usa números tabulares', async () => {

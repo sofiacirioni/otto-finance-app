@@ -11,7 +11,9 @@ export default function HomeScreen() {
   const { themeName, setThemeName } = useTheme();
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background-primary">
+    // Temporal: las pantallas llevan de fondo el patrón de cuadros (pendiente). Mientras tanto,
+    // surface; sobre background/primary la sombra sólida no se ve (shadow/primary es el mismo color).
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-background-surface">
       {/* Temporal: el selector de tema definitivo va en Perfil (Etapa 1). */}
       <View className="flex-row justify-center gap-2 px-6 pt-4">
         {themeNames.map((name) => (

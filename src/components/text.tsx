@@ -28,11 +28,22 @@ type TextProps = NativeTextProps & {
 
 const tabularNumbers = { fontVariant: ['tabular-nums'] } as const;
 
+/** Clase de color de texto con un token del tema: `text-text-link`, `text-status-negative`… */
+const textColorClass = /(^|\s)text-(text|status|icon|tag|background|border|shadow)-/;
+
+/**
+ * Clases finales del texto. El color por defecto (`text/primary`) solo se agrega si
+ * `className` no trae otro: si estuvieran las dos, gana la que Tailwind escribe última en el
+ * CSS, no la que se pasó.
+ */
+export function textClassNames(variant: TextVariant, className?: string): string {
+  const color = className && textColorClass.test(className) ? undefined : 'text-text-primary';
+  return [color, textVariantClassNames[variant], className].filter(Boolean).join(' ');
+}
+
 /** Texto con los estilos de Figma. Color por defecto: `text/primary`. */
 export function Text({ variant = 'body', className, style, ...props }: TextProps) {
-  const classes = ['text-text-primary', textVariantClassNames[variant], className]
-    .filter(Boolean)
-    .join(' ');
+  const classes = textClassNames(variant, className);
   const usesTabularNumbers = 'tabularNumbers' in typography[variant];
   return (
     <NativeText
