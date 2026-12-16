@@ -76,7 +76,7 @@ Reglas:
 
 ## Datos y dinero
 
-- Tablas base: `users`, `accounts`, `categories`, `transactions`, `entries`. Montos siempre `bigint` en la unidad mínima.
+- Tablas base: `profiles`, `accounts`, `categories`, `transactions`, `entries`. Montos siempre `bigint` en la unidad mínima.
 - Fechas en UTC en la base; convertir a zona del usuario (`America/Argentina/Buenos_Aires`) solo al mostrar.
 - Migraciones con Supabase CLI. Regenerar tipos de TS tras cada migración y commitearlos.
 - Al modelar una tabla nueva: política RLS, índices por `user_id`, columna `source` + `external_id` si recibe datos externos.
@@ -85,7 +85,7 @@ Reglas:
 
 - Herramientas (_tool calling_): `registrar_movimiento`, `consultar_movimientos`, `resumen_por_categoria`, `saldo_de_cuentas`. Las consultas pasan por SQL real; la IA solo interpreta y redacta.
 - Voz: grabar con `expo-audio`, transcribir en el servidor (Whisper o similar), seguir el mismo flujo que el texto.
-- Mascota: estados con Rive (feliz, pensando, festejando, preocupada). Los estados se derivan del contexto, no los decide la IA libremente.
+- Mascota: expresiones definidas en el spec (Default, Greeting, Listening, Thinking, Explaining, Pampered, Overspend, Confused, Cheers, Error, Offline). Etapa 1 con SVG fijos (`react-native-svg`), Etapa 2 con Rive. Las expresiones se derivan del contexto, no las decide la IA libremente.
 - Toda respuesta de IA pasa por un schema Zod antes de alimentar la UI.
 
 ## Git y PRs
@@ -116,7 +116,7 @@ Correr `lint` + `typecheck` + `jest` antes de declarar una tarea terminada.
 
 ## Etapa actual
 
-**Etapa 0 — Base del proyecto.** El repo está recién iniciado: template de Expo, aún sin Supabase ni features de negocio. Las próximas tareas son setup (ESLint/Prettier/Jest/CI, Supabase + Auth + esquema base, primer build EAS). Ver `docs/especificacion.md` para el detalle de etapas 1 a 4.
+**Etapa 1 — MVP: cuentas y libro contable.** La Etapa 0 está cerrada: ESLint/Prettier/Jest/CI, Supabase con login por código y el esquema base de doble partida con tests pgTAP. Pendiente: el primer build de desarrollo con EAS, que nunca se hizo y hace falta para Rive y los widgets. Ver `docs/especificacion.md` para el detalle de etapas 1 a 4.
 
 ## Fuera de alcance
 
