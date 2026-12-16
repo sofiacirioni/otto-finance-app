@@ -67,7 +67,8 @@ Pantalla única, sin pantalla de confirmación aparte. Se abre desde el botón +
 - **Arriba:** la mascota con un globo de diálogo y un campo para escribir en lenguaje natural, con botón de micrófono.
 - **Abajo, siempre visible:** la tarjeta "Nuevo movimiento", que empieza vacía. Campos: tipo (Gasto / Ingreso / Transferencia), monto (sin signo; el tipo define el signo y el color), descripción, categoría, cuenta y fecha ("Hoy" por defecto). Botón **Guardar**, deshabilitado hasta que haya monto.
 - **Carga manual:** el usuario completa la tarjeta directamente. Categoría y cuenta se eligen en listas que se abren desde abajo.
-- **Texto o voz (Etapa 2):** la IA interpreta lo escrito o dictado y **completa la tarjeta**. El usuario revisa, corrige y guarda. La IA nunca escribe en el libro contable sin confirmación.
+- **Cambio de moneda:** no es un tipo aparte. Una Transferencia entre cuentas de distinta moneda (por ejemplo, comprar dólares) muestra dos montos, el que sale y el que entra, y calcula la cotización. Se registra con la categoría de conversión del sistema; la cotización queda fechada con la fecha del movimiento (ver ADR 0003).
+- **Texto o voz (Etapa 2):** la IA interpreta lo escrito o dictado y **completa la tarjeta**. El usuario revisa, corrige y guarda. La IA nunca escribe en el libro contable sin confirmación. La propuesta vive solo en pantalla hasta que el usuario guarda: no se persiste como pendiente.
 - **Modo voz:** fondo oscuro sobre toda la pantalla (incluida la barra) con la mascota en estado Escuchando, la transcripción en vivo y una X para cancelar. Después, estado Pensando. Si no entendió: estado Confused, "No te entendí, ¿probás de nuevo?" con botones Escribirlo y Reintentar.
 - **Varios movimientos en un dictado:** la tarjeta indica "Movimiento 1 de 2" y al guardar pasa al siguiente.
 - **Preguntas:** si lo dicho es una consulta ("¿cuánto gasté en delivery este mes?") y no un registro, la mascota responde breve en el globo y ofrece "Seguir en el chat", que abre la pestaña de la mascota con la conversación iniciada. Si es ambiguo, pregunta si registrar o consultar.
@@ -115,7 +116,7 @@ Definido en Figma. El código usa los mismos nombres.
 
 Cada fuente de datos es un **conector** intercambiable (manual, importación de archivos, mails, Open Finance en el futuro). Todo lo que entra pasa por el mismo formato y termina en un único libro contable.
 
-**Modelo de datos** (detalle en `docs/decisiones/0002-esquema-base-doble-partida.md`):
+**Modelo de datos** (detalle en `docs/decisiones/0002-esquema-base-doble-partida.md` y `0003-broker-cambio-de-moneda-pendientes.md`):
 - Doble partida: `profiles`, `accounts`, `categories`, `transactions`, `entries`. Los asientos de cada transacción suman cero por moneda.
 - Una transferencia entre cuentas propias es un movimiento entre cuentas, no un gasto. Pagar el resumen de la tarjeta también.
 - Montos en enteros (centavos) y moneda por cuenta (ARS, USD). Nunca `float` para plata.
@@ -124,7 +125,7 @@ Cada fuente de datos es un **conector** intercambiable (manual, importación de 
 
 **Asistente (texto o voz):**
 1. Si es voz, el audio se transcribe en el servidor.
-2. El texto va al LLM con herramientas: `registrar_movimiento` (prepara la tarjeta para confirmar) y herramientas de consulta (`consultar_movimientos`, `resumen_por_categoria`, `saldo_de_cuentas`).
+2. El texto va al LLM con herramientas: `registrar_movimiento` (prepara la tarjeta para confirmar; la propuesta no se guarda hasta que el usuario confirma) y herramientas de consulta (`consultar_movimientos`, `resumen_por_categoria`, `saldo_de_cuentas`).
 3. El modelo distingue registro de consulta. Las consultas usan SQL real: la IA no inventa números, solo interpreta y redacta.
 4. Las respuestas se validan con Zod.
 
@@ -148,9 +149,10 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 - Tokens, temas y componentes base desde Figma; fuentes; mascotas como SVG.
 - Navegación con la barra inferior; login, registro y recuperar contraseña.
 - Bienvenida: elegir mascota y crear la primera cuenta.
-- Cuentas: crear, editar y archivar (banco, billetera, efectivo, broker, tarjeta) con moneda, saldo inicial y color de etiqueta. Detalle con historial.
+- Cuentas: crear, editar y archivar (banco, billetera, efectivo, broker, tarjeta) con moneda, saldo inicial y color de etiqueta. Detalle con historial. Archivar requiere una migración (el esquema base no lo contempla) que se hace en esta misma tarea.
 - Registrar en modo manual con la tarjeta (tipo, monto, descripción, categoría, cuenta, fecha).
 - Detalle de movimiento: editar y anular. Transferencias entre cuentas propias.
+- Cambio de moneda: Transferencia entre cuentas de distinta moneda con dos montos y cotización calculada, registrada con la categoría de conversión (ADR 0003).
 - Inicio: patrimonio total, ingresos y egresos del mes, pestañas por cuenta y últimos movimientos.
 - Perfil con las opciones básicas (tema, categorías, cerrar sesión).
 - Importación de CSV de Mercado Pago y de un banco, con vista previa y detección de duplicados.
@@ -173,10 +175,10 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 
 ### Etapa 3 — Automatización
 
-- Conexión con Gmail (OAuth, solo lectura): detecta avisos de bancos y billeteras y crea movimientos pendientes de confirmar.
+- Conexión con Gmail (OAuth, solo lectura): detecta avisos de bancos y billeteras y crea movimientos pendientes de confirmar. Acá se crea la tabla de pendientes (ADR 0003).
 - Importación de resúmenes en PDF.
 - Detección de suscripciones y pagos recurrentes; proyecciones en Resumen (próximos meses).
-- Broker: sincronización por API donde exista, si no, importación.
+- Broker: solo importación de archivos, sin credenciales. La cuenta broker registra solo plata (ADR 0003).
 - Widgets de la pantalla de inicio y notificaciones de recordatorio.
 - Presupuestos por categoría (reacción Overspend de la mascota).
 
@@ -194,7 +196,8 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 
 **Fuera de alcance**
 - Conexión directa con bancos y billeteras: depende de Open Finance, que en Argentina todavía no funciona.
-- Scraping del home banking con usuario y contraseña.
+- Scraping del home banking con usuario y contraseña, y conexión con brokers por API con credenciales del usuario.
+- Tenencias del broker (acciones, bonos, cedears): hasta que haya un ADR propio.
 - Hacer pagos o transferencias reales desde la app: solo lectura y registro.
 - Recomendaciones de inversión: la mascota informa, no aconseja.
 - Modo vacaciones (detección de gastos en el exterior), por ahora.
