@@ -36,7 +36,7 @@ describe('tokens', () => {
     for (const key of fixed) expect(themeDependentColorNames).not.toContain(key);
   });
 
-  it('detecta los 10 colores que cambian según el tema', () => {
+  it('detecta los 8 colores que cambian según el tema', () => {
     expect([...themeDependentColorNames].sort()).toEqual(
       [
         'background/accent',
@@ -44,9 +44,7 @@ describe('tokens', () => {
         'background/primary-disabled',
         'background/primary-pressed',
         'border/disabled',
-        'border/textarea-active',
         'shadow/primary',
-        'text/disabled',
         'text/link',
         'text/link-subtle',
       ].sort(),

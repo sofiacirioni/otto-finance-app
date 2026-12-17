@@ -49,8 +49,15 @@ export const defaultThemeName: ThemeName = 'otto';
 const shared = {
   'text/primary': p['honey/950'],
   'text/secondary': p['latte/700'],
+  // Igual en los 4 temas: el tono 400 de cada familia daba 1.65–2.54:1. Ver ADR 0004.
+  'text/disabled': p['latte/700'],
   'text/inverse': p['neutral/white'],
   'border/primary': p['honey/950'],
+  // Bordes del textArea, iguales en los 4 temas: los tonos 200 y 400 de cada familia daban
+  // 1.2–2.5:1 sobre surface, y WCAG 1.4.11 pide 3:1 para el borde de un campo. Ver ADR 0004.
+  'border/textarea': p['latte/700'],
+  'border/textarea-active': p['honey/950'],
+  'border/error': p['salmon/500'],
   'background/surface': p['neutral/white'],
   'background/overlay': p['honey/950-alpha-80'],
   'status/positive': p['lime/700'],
@@ -72,11 +79,9 @@ type ThemeOwnColors = {
   'background/primary-pressed': string;
   'background/primary-disabled': string;
   'background/accent': string;
-  'text/disabled': string;
   'text/link': string;
   'text/link-subtle': string;
   'border/disabled': string;
-  'border/textarea-active': string;
 };
 
 export type ThemeColorName = keyof typeof shared | keyof ThemeOwnColors | 'shadow/primary';
@@ -94,44 +99,36 @@ export const themes: Record<ThemeName, ThemeColors> = {
     'background/primary-pressed': p['honey/300'],
     'background/primary-disabled': p['honey/100'],
     'background/accent': p['honey/600'],
-    'text/disabled': p['honey/400'],
     'text/link': p['sky/700'],
     'text/link-subtle': p['honey/600'],
     'border/disabled': p['honey/200'],
-    'border/textarea-active': p['honey/400'],
   }),
   mike: buildTheme({
     'background/primary': p['lime/200'],
     'background/primary-pressed': p['lime/300'],
     'background/primary-disabled': p['lime/100'],
     'background/accent': p['lime/500'],
-    'text/disabled': p['lime/400'],
     'text/link': p['honey/600'],
     'text/link-subtle': p['lime/700'],
     'border/disabled': p['lime/200'],
-    'border/textarea-active': p['lime/400'],
   }),
   saku: buildTheme({
     'background/primary': p['salmon/200'],
     'background/primary-pressed': p['salmon/300'],
     'background/primary-disabled': p['salmon/100'],
     'background/accent': p['salmon/500'],
-    'text/disabled': p['salmon/400'],
     'text/link': p['lime/700'],
     'text/link-subtle': p['salmon/700'],
     'border/disabled': p['salmon/200'],
-    'border/textarea-active': p['salmon/400'],
   }),
   pepe: buildTheme({
     'background/primary': p['sky/200'],
     'background/primary-pressed': p['sky/300'],
     'background/primary-disabled': p['sky/100'],
     'background/accent': p['sky/500'],
-    'text/disabled': p['sky/400'],
     'text/link': p['salmon/700'],
     'text/link-subtle': p['sky/700'],
     'border/disabled': p['sky/200'],
-    'border/textarea-active': p['sky/400'],
   }),
 };
 
