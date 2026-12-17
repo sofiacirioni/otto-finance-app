@@ -46,6 +46,14 @@ El tema elegido se guarda **en el dispositivo** con `expo-sqlite/kv-store` y se 
 
 No hay modo oscuro: Figma no lo define.
 
+### Contraste
+
+`text/disabled` es `latte/700` en los cuatro temas, también en Figma (antes era el tono 400 de cada familia). El tono 400 daba entre 1.65:1 y 2.54:1 sobre el fondo de un botón deshabilitado, y se leía con dificultad. WCAG 1.4.3 exime a los componentes deshabilitados, pero los pedimos legibles con un piso de 3:1 (el umbral de WCAG para texto grande y componentes). `latte/700` da entre 4.47:1 y 5.19:1, y sigue distinguiéndose del texto habilitado. Los tonos 500 de Saku y Pepe no llegaban a 3:1, y el 700 de Saku es el rojo de `status/negative`.
+
+El borde del textArea tampoco llegaba al mínimo. Sin foco usaba `border/disabled` (tono 200, entre 1.23:1 y 1.37:1 sobre surface), y con foco el tono 400 (entre 1.80:1 y 2.54:1). WCAG 1.4.11 pide 3:1 para el borde de un campo. Ahora los tres estados usan tokens iguales en los cuatro temas: `border/textarea` (`latte/700`, 5.19:1) sin foco, `border/textarea-active` (`honey/950`, 14.85:1) con foco, y `border/error` (`salmon/500`, el acento de las ilustraciones, 3.43:1) con error. El foco no puede ir en el color del tema porque Saku solo tiene tonos salmón, y el que llega a 3:1 se confundiría con el error. La leyenda del error va en `status/negative` (5.95:1), porque el salmón del borde no llega a 4.5:1 para letra chica. `border/disabled` queda para los botones deshabilitados.
+
+`contrast.test.ts` verifica en los cuatro temas 4.5:1 para el texto habilitado de botones y campos, 3:1 para el deshabilitado y 3:1 para los bordes del textArea.
+
 ### Nombres de las clases
 
 Los colores usan los nombres de Figma con el prefijo de la propiedad de Tailwind: `bg-background-primary`, `text-text-primary`, `border-border-primary`, `bg-status-positive`. Los radios son `rounded-small`, `rounded-medium`, `rounded-large` y `rounded-full`. La sombra es `shadow-solid`.

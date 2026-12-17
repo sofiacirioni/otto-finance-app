@@ -9,11 +9,9 @@ const themeVariables = [
   '--color-background-primary-pressed',
   '--color-background-primary-disabled',
   '--color-background-accent',
-  '--color-text-disabled',
   '--color-text-link',
   '--color-text-link-subtle',
   '--color-border-disabled',
-  '--color-border-textarea-active',
   '--color-shadow-primary',
 ];
 
