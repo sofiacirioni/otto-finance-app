@@ -1,0 +1,708 @@
+{
+  "fileKey": "2HuCuZQwi7SD6ZzBxtcjYk",
+  "frame": "Design system components (44:279)",
+  "items": [
+    {
+      "file": "deco-otto",
+      "kind": "deco",
+      "key": "otto",
+      "nodeId": "110:1131",
+      "figmaName": "Theme=Otto",
+      "frame": {
+        "x": 548,
+        "y": 1489,
+        "width": 120.7,
+        "height": 114.67
+      }
+    },
+    {
+      "file": "deco-mike",
+      "kind": "deco",
+      "key": "mike",
+      "nodeId": "110:1147",
+      "figmaName": "Theme=Mike",
+      "frame": {
+        "x": 722.74,
+        "y": 1489,
+        "width": 96.84,
+        "height": 115
+      }
+    },
+    {
+      "file": "deco-saku",
+      "kind": "deco",
+      "key": "saku",
+      "nodeId": "110:1148",
+      "figmaName": "Theme=Saku",
+      "frame": {
+        "x": 857,
+        "y": 1489,
+        "width": 121.05,
+        "height": 115
+      }
+    },
+    {
+      "file": "deco-pepe",
+      "kind": "deco",
+      "key": "pepe",
+      "nodeId": "110:1149",
+      "figmaName": "Theme=Pepe",
+      "frame": {
+        "x": 1015,
+        "y": 1492,
+        "width": 162.63,
+        "height": 102.5
+      }
+    },
+    {
+      "file": "accessory-christmas",
+      "kind": "accessory",
+      "key": "christmas",
+      "nodeId": "188:2203",
+      "figmaName": "Type=Christmas",
+      "frame": {
+        "x": 94,
+        "y": 1789,
+        "width": 116.68,
+        "height": 92.01
+      }
+    },
+    {
+      "file": "accessory-birthday",
+      "kind": "accessory",
+      "key": "birthday",
+      "nodeId": "188:2205",
+      "figmaName": "Type=Birthday",
+      "frame": {
+        "x": 234.68,
+        "y": 1789,
+        "width": 75,
+        "height": 101.09
+      }
+    },
+    {
+      "file": "pet-otto-default",
+      "kind": "pet",
+      "key": "otto/default",
+      "nodeId": "110:1389",
+      "figmaName": "Name=Otto, Expresion=Default",
+      "frame": {
+        "x": 95,
+        "y": 2042,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-default",
+      "kind": "pet",
+      "key": "mike/default",
+      "nodeId": "110:1497",
+      "figmaName": "Name=Mike, Expresion=Default",
+      "frame": {
+        "x": 464,
+        "y": 2042,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-default",
+      "kind": "pet",
+      "key": "saku/default",
+      "nodeId": "110:1498",
+      "figmaName": "Name=Saku, Expresion=Default",
+      "frame": {
+        "x": 867.08,
+        "y": 2042,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-default",
+      "kind": "pet",
+      "key": "pepe/default",
+      "nodeId": "110:1499",
+      "figmaName": "Name=Pepe, Expresion=Default",
+      "frame": {
+        "x": 1243.13,
+        "y": 2042,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-greeting",
+      "kind": "pet",
+      "key": "otto/greeting",
+      "nodeId": "188:825",
+      "figmaName": "Name=Otto, Expresion=Greeting",
+      "frame": {
+        "x": 95,
+        "y": 2585.19,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-greeting",
+      "kind": "pet",
+      "key": "mike/greeting",
+      "nodeId": "188:856",
+      "figmaName": "Name=Mike, Expresion=Greeting",
+      "frame": {
+        "x": 464,
+        "y": 2585.19,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-greeting",
+      "kind": "pet",
+      "key": "saku/greeting",
+      "nodeId": "188:887",
+      "figmaName": "Name=Saku, Expresion=Greeting",
+      "frame": {
+        "x": 867.08,
+        "y": 2585.19,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-greeting",
+      "kind": "pet",
+      "key": "pepe/greeting",
+      "nodeId": "188:924",
+      "figmaName": "Name=Pepe, Expresion=Greeting",
+      "frame": {
+        "x": 1243.13,
+        "y": 2585.19,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-listening",
+      "kind": "pet",
+      "key": "otto/listening",
+      "nodeId": "188:960",
+      "figmaName": "Name=Otto, Expresion=Listening",
+      "frame": {
+        "x": 95,
+        "y": 3128.38,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-listening",
+      "kind": "pet",
+      "key": "mike/listening",
+      "nodeId": "188:993",
+      "figmaName": "Name=Mike, Expresion=Listening",
+      "frame": {
+        "x": 464,
+        "y": 3128.38,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-listening",
+      "kind": "pet",
+      "key": "saku/listening",
+      "nodeId": "188:1024",
+      "figmaName": "Name=Saku, Expresion=Listening",
+      "frame": {
+        "x": 867.08,
+        "y": 3128.38,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-listening",
+      "kind": "pet",
+      "key": "pepe/listening",
+      "nodeId": "188:1061",
+      "figmaName": "Name=Pepe, Expresion=Listening",
+      "frame": {
+        "x": 1243.13,
+        "y": 3128.38,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-thinking",
+      "kind": "pet",
+      "key": "otto/thinking",
+      "nodeId": "188:1097",
+      "figmaName": "Name=Otto, Expresion=Thinking",
+      "frame": {
+        "x": 95,
+        "y": 3671.57,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-thinking",
+      "kind": "pet",
+      "key": "mike/thinking",
+      "nodeId": "188:1128",
+      "figmaName": "Name=Mike, Expresion=Thinking",
+      "frame": {
+        "x": 464,
+        "y": 3671.57,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-thinking",
+      "kind": "pet",
+      "key": "saku/thinking",
+      "nodeId": "188:1160",
+      "figmaName": "Name=Saku, Expresion=Thinking",
+      "frame": {
+        "x": 867.08,
+        "y": 3671.57,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-thinking",
+      "kind": "pet",
+      "key": "pepe/thinking",
+      "nodeId": "188:1197",
+      "figmaName": "Name=Pepe, Expresion=Thinking",
+      "frame": {
+        "x": 1243.13,
+        "y": 3671.57,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-explaining",
+      "kind": "pet",
+      "key": "otto/explaining",
+      "nodeId": "188:1233",
+      "figmaName": "Name=Otto, Expresion=Explaining",
+      "frame": {
+        "x": 95,
+        "y": 4214.77,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-explaining",
+      "kind": "pet",
+      "key": "mike/explaining",
+      "nodeId": "188:1271",
+      "figmaName": "Name=Mike, Expresion=Explaining",
+      "frame": {
+        "x": 464,
+        "y": 4214.77,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-explaining",
+      "kind": "pet",
+      "key": "saku/explaining",
+      "nodeId": "188:1302",
+      "figmaName": "Name=Saku, Expresion=Explaining",
+      "frame": {
+        "x": 867.08,
+        "y": 4214.77,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-explaining",
+      "kind": "pet",
+      "key": "pepe/explaining",
+      "nodeId": "188:1339",
+      "figmaName": "Name=Pepe, Expresion=Explaining",
+      "frame": {
+        "x": 1243.13,
+        "y": 4214.77,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-pampered",
+      "kind": "pet",
+      "key": "otto/pampered",
+      "nodeId": "188:1375",
+      "figmaName": "Name=Otto, Expresion=Pampered",
+      "frame": {
+        "x": 95,
+        "y": 4757.96,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-pampered",
+      "kind": "pet",
+      "key": "mike/pampered",
+      "nodeId": "188:1407",
+      "figmaName": "Name=Mike, Expresion=Pampered",
+      "frame": {
+        "x": 464,
+        "y": 4757.96,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-pampered",
+      "kind": "pet",
+      "key": "saku/pampered",
+      "nodeId": "188:1440",
+      "figmaName": "Name=Saku, Expresion=Pampered",
+      "frame": {
+        "x": 867.08,
+        "y": 4757.96,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-pampered",
+      "kind": "pet",
+      "key": "pepe/pampered",
+      "nodeId": "188:1477",
+      "figmaName": "Name=Pepe, Expresion=Pampered",
+      "frame": {
+        "x": 1243.13,
+        "y": 4757.96,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-overspend",
+      "kind": "pet",
+      "key": "otto/overspend",
+      "nodeId": "188:1513",
+      "figmaName": "Name=Otto, Expresion=Overspend",
+      "frame": {
+        "x": 95,
+        "y": 5301.15,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-overspend",
+      "kind": "pet",
+      "key": "mike/overspend",
+      "nodeId": "188:1547",
+      "figmaName": "Name=Mike, Expresion=Overspend",
+      "frame": {
+        "x": 464,
+        "y": 5301.15,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-overspend",
+      "kind": "pet",
+      "key": "saku/overspend",
+      "nodeId": "188:1578",
+      "figmaName": "Name=Saku, Expresion=Overspend",
+      "frame": {
+        "x": 867.08,
+        "y": 5301.15,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-overspend",
+      "kind": "pet",
+      "key": "pepe/overspend",
+      "nodeId": "188:1615",
+      "figmaName": "Name=Pepe, Expresion=Overspend",
+      "frame": {
+        "x": 1243.13,
+        "y": 5301.15,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-confused",
+      "kind": "pet",
+      "key": "otto/confused",
+      "nodeId": "188:1651",
+      "figmaName": "Name=Otto, Expresion=Confused",
+      "frame": {
+        "x": 95,
+        "y": 5844.34,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-confused",
+      "kind": "pet",
+      "key": "mike/confused",
+      "nodeId": "188:1681",
+      "figmaName": "Name=Mike, Expresion=Confused",
+      "frame": {
+        "x": 464,
+        "y": 5844.34,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-confused",
+      "kind": "pet",
+      "key": "saku/confused",
+      "nodeId": "188:1712",
+      "figmaName": "Name=Saku, Expresion=Confused",
+      "frame": {
+        "x": 867.08,
+        "y": 5844.34,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-confused",
+      "kind": "pet",
+      "key": "pepe/confused",
+      "nodeId": "188:1749",
+      "figmaName": "Name=Pepe, Expresion=Confused",
+      "frame": {
+        "x": 1243.13,
+        "y": 5844.34,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-cheers",
+      "kind": "pet",
+      "key": "otto/cheers",
+      "nodeId": "188:1785",
+      "figmaName": "Name=Otto, Expresion=Cheers",
+      "frame": {
+        "x": 95,
+        "y": 6387.53,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-cheers",
+      "kind": "pet",
+      "key": "mike/cheers",
+      "nodeId": "188:1819",
+      "figmaName": "Name=Mike, Expresion=Cheers",
+      "frame": {
+        "x": 464,
+        "y": 6387.53,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-cheers",
+      "kind": "pet",
+      "key": "saku/cheers",
+      "nodeId": "188:1851",
+      "figmaName": "Name=Saku, Expresion=Cheers",
+      "frame": {
+        "x": 867.08,
+        "y": 6387.53,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-cheers",
+      "kind": "pet",
+      "key": "pepe/cheers",
+      "nodeId": "188:1888",
+      "figmaName": "Name=Pepe, Expresion=Cheers",
+      "frame": {
+        "x": 1243.13,
+        "y": 6387.53,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-error",
+      "kind": "pet",
+      "key": "otto/error",
+      "nodeId": "188:1924",
+      "figmaName": "Name=Otto, Expresion=Error",
+      "frame": {
+        "x": 95,
+        "y": 6930.72,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-error",
+      "kind": "pet",
+      "key": "mike/error",
+      "nodeId": "188:1964",
+      "figmaName": "Name=Mike, Expresion=Error",
+      "frame": {
+        "x": 464,
+        "y": 6930.72,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-error",
+      "kind": "pet",
+      "key": "saku/error",
+      "nodeId": "188:1998",
+      "figmaName": "Name=Saku, Expresion=Error",
+      "frame": {
+        "x": 867.08,
+        "y": 6930.72,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-error",
+      "kind": "pet",
+      "key": "pepe/error",
+      "nodeId": "188:2035",
+      "figmaName": "Name=Pepe, Expresion=Error",
+      "frame": {
+        "x": 1243.13,
+        "y": 6930.72,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "pet-otto-offline",
+      "kind": "pet",
+      "key": "otto/offline",
+      "nodeId": "188:2071",
+      "figmaName": "Name=Otto, Expresion=Offline",
+      "frame": {
+        "x": 95,
+        "y": 7473.91,
+        "width": 304,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-mike-offline",
+      "kind": "pet",
+      "key": "mike/offline",
+      "nodeId": "188:2092",
+      "figmaName": "Name=Mike, Expresion=Offline",
+      "frame": {
+        "x": 464,
+        "y": 7473.91,
+        "width": 338.08,
+        "height": 402.64
+      }
+    },
+    {
+      "file": "pet-saku-offline",
+      "kind": "pet",
+      "key": "saku/offline",
+      "nodeId": "188:2126",
+      "figmaName": "Name=Saku, Expresion=Offline",
+      "frame": {
+        "x": 867.08,
+        "y": 7473.91,
+        "width": 311.05,
+        "height": 407.19
+      }
+    },
+    {
+      "file": "pet-pepe-offline",
+      "kind": "pet",
+      "key": "pepe/offline",
+      "nodeId": "188:2163",
+      "figmaName": "Name=Pepe, Expresion=Offline",
+      "frame": {
+        "x": 1243.13,
+        "y": 7473.91,
+        "width": 312,
+        "height": 407
+      }
+    },
+    {
+      "file": "notfound-otto",
+      "kind": "notFound",
+      "key": "otto",
+      "nodeId": "221:1489",
+      "figmaName": "Name=Otto, Expresion=Not found",
+      "frame": {
+        "x": 95,
+        "y": 8017.11,
+        "width": 354,
+        "height": 358
+      }
+    },
+    {
+      "file": "notfound-mike",
+      "kind": "notFound",
+      "key": "mike",
+      "nodeId": "221:1626",
+      "figmaName": "Name=Mike, Expresion=Not found",
+      "frame": {
+        "x": 514,
+        "y": 8017.11,
+        "width": 354,
+        "height": 358
+      }
+    },
+    {
+      "file": "notfound-saku",
+      "kind": "notFound",
+      "key": "saku",
+      "nodeId": "221:1659",
+      "figmaName": "Name=Saku, Expresion=Not found",
+      "frame": {
+        "x": 933,
+        "y": 8017.11,
+        "width": 354,
+        "height": 358
+      }
+    },
+    {
+      "file": "notfound-pepe",
+      "kind": "notFound",
+      "key": "pepe",
+      "nodeId": "221:1692",
+      "figmaName": "Name=Pepe, Expresion=Not found",
+      "frame": {
+        "x": 1352,
+        "y": 8017.11,
+        "width": 354,
+        "height": 358
+      }
+    }
+  ]
+}

@@ -24,6 +24,8 @@ export default function SamplesLayout() {
       <Stack.Screen name="secondary-button" options={{ title: 'secondary-button' }} />
       <Stack.Screen name="text-area" options={{ title: 'textArea' }} />
       <Stack.Screen name="form-card" options={{ title: 'form-card' }} />
+      <Stack.Screen name="pet" options={{ title: 'Pet' }} />
+      <Stack.Screen name="state-view" options={{ title: 'StateView' }} />
     </Stack>
   );
 }

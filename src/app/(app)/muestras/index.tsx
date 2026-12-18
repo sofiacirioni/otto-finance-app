@@ -17,6 +17,16 @@ const samples: { href: Href; name: string; description: string }[] = [
   },
   { href: '/muestras/text-area', name: 'textArea', description: 'Default · Active · con ícono' },
   { href: '/muestras/form-card', name: 'form-card', description: 'subtítulo, contenido y pie' },
+  {
+    href: '/muestras/pet',
+    name: 'Pet',
+    description: '11 expresiones × 4 mascotas · gorros · Not found · Deco',
+  },
+  {
+    href: '/muestras/state-view',
+    name: 'StateView',
+    description: 'empty · not-found · error · offline, sobre PatternBackground',
+  },
 ];
 
 export default function SamplesIndex() {

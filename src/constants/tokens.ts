@@ -162,6 +162,17 @@ export const illustration = {
   'illustration/honey': p['honey/200'],
   'illustration/water': p['sky/300'],
   'illustration/water-light': p['sky/100'],
+  // El "?" de Confused.
+  'illustration/question': p['honey/400'],
+  // Relleno y trazo punteado de cada `Deco`.
+  'illustration/deco-otto-fill': p['honey/100'],
+  'illustration/deco-otto-stroke': p['honey/400'],
+  'illustration/deco-mike-fill': p['lime/100'],
+  'illustration/deco-mike-stroke': p['lime/500'],
+  'illustration/deco-saku-fill': p['salmon/100'],
+  'illustration/deco-saku-stroke': p['salmon/300'],
+  'illustration/deco-pepe-fill': p['sky/100'],
+  'illustration/deco-pepe-stroke': p['sky/500'],
 } as const;
 
 /**
