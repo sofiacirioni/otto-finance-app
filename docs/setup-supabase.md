@@ -1,6 +1,6 @@
 # Setup de Supabase
 
-Pasos manuales en el dashboard de Supabase para dejar el proyecto funcionando. El porqué del login por código está en [ADR 0001](decisiones/0001-auth-supabase-codigo-por-mail.md).
+Pasos manuales en el dashboard de Supabase para dejar el proyecto funcionando. El porqué del login con contraseña y códigos por mail está en [ADR 0007](decisiones/0007-auth-contrasena-y-codigos.md) (antes, [ADR 0001](decisiones/0001-auth-supabase-codigo-por-mail.md)).
 
 ## 1. Proyecto
 
@@ -19,7 +19,9 @@ cp .env.example .env.local   # .env.local está en .gitignore
 
 ## 3. SMTP propio (requerido para editar plantillas)
 
-Supabase no deja editar las plantillas de mail con el SMTP integrado. Usamos Resend:
+El mail integrado de Supabase sirve solo para probar: tiene un **límite bajo de envíos por hora** (pocos mails por hora para todo el proyecto) y no deja editar las plantillas. Cada registro, reenvío y recuperación manda un mail, así que el límite se alcanza enseguida. **Antes de tener usuarios reales hay que configurar un SMTP propio con dominio verificado** y revisar el límite en **Authentication → Rate Limits**.
+
+Para desarrollo usamos Resend:
 
 1. Crear cuenta en resend.com y una API key con _Sending access_ (secreta: no va al repo).
 2. **Authentication → Emails → SMTP Settings** → _Enable custom SMTP_:
@@ -35,23 +37,42 @@ Supabase no deja editar las plantillas de mail con el SMTP integrado. Usamos Res
 
 > Sin dominio verificado, Resend solo envía al mail de la cuenta de Resend. Alcanza para desarrollo; antes de que otros usen la app hay que verificar un dominio y cambiar el remitente.
 
-## 4. Plantilla de mail con código
+## 4. Plantillas de mail con código
 
-**Authentication → Emails → Templates → Magic Link** (y también **Confirm signup**):
+La app nunca usa links: las plantillas muestran el código (`{{ .Token }}`). En **Authentication → Emails → Templates**:
+
+**Confirm signup**
 
 ```html
-<h2>Tu código para entrar a Otto</h2>
+<h2>Confirmá tu cuenta de Otto</h2>
 <p>Ingresá este código en la app: <strong>{{ .Token }}</strong></p>
-<p>Vence en 1 hora. Si no lo pediste, ignorá este mail.</p>
+<p>Vence en 1 hora. Si no creaste una cuenta, ignorá este mail.</p>
+```
+
+**Reset password**
+
+```html
+<h2>Restablecé tu contraseña de Otto</h2>
+<p>Ingresá este código en la app: <strong>{{ .Token }}</strong></p>
+<p>Vence en 1 hora. Si no lo pediste, ignorá este mail: tu contraseña no cambia.</p>
 ```
 
 ## 5. Provider Email
 
-**Authentication → Sign In / Providers → Email**: habilitado, _Email OTP Length_ = 6.
+**Authentication → Sign In / Providers → Email**:
+
+- Habilitado.
+- _Confirm email_: **activado** (la cuenta se confirma con el código antes de entrar).
+- _Email OTP Length_ = 6 (la app valida códigos de 6 dígitos).
+- _Minimum password length_ = 8 (igual que la validación de la app).
 
 ## Verificación
 
-`npx expo start` → ingresar mail → llega el código → entrar → el home muestra el mail. Cerrar y reabrir la app mantiene la sesión.
+`npx expo start` y probar los tres flujos:
+
+1. **Registro**: Crear cuenta → llega el código → Confirmar → entra al home. "Reenviar código" manda otro.
+2. **Login**: Cerrar sesión → mail y contraseña → entra. Cerrar y reabrir la app mantiene la sesión.
+3. **Recuperar**: ¿Olvidaste tu contraseña? → llega el código → código y contraseña nueva → entra al home, y la contraseña nueva sirve para el login.
 
 ## Base de datos: desarrollo local y migraciones
 
