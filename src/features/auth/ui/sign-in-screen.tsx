@@ -1,146 +1,64 @@
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-} from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { sendEmailCode, verifyEmailCode } from '../data/auth-repository';
-import { validateEmail, validateOtpCode } from '../domain/credentials';
+import { FormCard } from '@/components/ui';
 
-type Step = { kind: 'email' } | { kind: 'code'; email: string };
+import * as auth from '../data/auth-repository';
+import { signInSchema } from '../domain/credentials';
+import { EmailField, PasswordField } from './auth-fields';
+import { useAuthFlow } from './auth-flow-provider';
+import { AuthLink, AuthPrompt, FormMessage } from './auth-links';
+import { AuthScreen } from './auth-screen';
+import { useAuthForm } from './use-auth-form';
 
+/** 1. Login. Al entrar, la sesión nueva cambia de pantalla sola (guard de `_layout`). */
 export function SignInScreen() {
-  const [step, setStep] = useState<Step>({ kind: 'email' });
-  const [emailInput, setEmailInput] = useState('');
-  const [codeInput, setCodeInput] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const { setEmail } = useAuthFlow();
+  const form = useAuthForm(signInSchema, { email: '', password: '' });
 
-  async function requestCode() {
-    const email = validateEmail(emailInput);
-    if (!email.ok) return setError(email.error);
-    setBusy(true);
-    setError(null);
-    const result = await sendEmailCode(email.value);
-    setBusy(false);
-    if (!result.ok) return setError(result.error);
-    setCodeInput('');
-    setStep({ kind: 'code', email: email.value });
-  }
-
-  async function confirmCode() {
-    if (step.kind !== 'code') return;
-    const code = validateOtpCode(codeInput);
-    if (!code.ok) return setError(code.error);
-    setBusy(true);
-    setError(null);
-    const result = await verifyEmailCode(step.email, code.value);
-    setBusy(false);
-    // Si salió bien, onAuthStateChange actualiza la sesión y el guard de rutas redirige.
-    if (!result.ok) setError(result.error);
-  }
+  const onSubmit = () =>
+    form.submit(async (value) => {
+      const result = await auth.signIn(value);
+      if (result.ok || result.failure.kind !== 'unconfirmed') return result;
+      // La cuenta no se confirmó: mandar otro código y seguir en la pantalla de verificación.
+      const resent = await auth.resendSignupCode(value.email);
+      if (resent.ok) {
+        setEmail(value.email);
+        router.push('/verify');
+      }
+      return resent;
+    });
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <Text style={styles.title}>Otto</Text>
-
-      {step.kind === 'email' ? (
-        <>
-          <Text style={styles.label}>Ingresá tu mail y te mandamos un código.</Text>
-          <TextInput
-            style={styles.input}
-            value={emailInput}
-            onChangeText={setEmailInput}
-            placeholder="vos@mail.com"
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            editable={!busy}
-            onSubmitEditing={requestCode}
-          />
-          <PrimaryButton label="Enviar código" onPress={requestCode} busy={busy} />
-        </>
-      ) : (
-        <>
-          <Text style={styles.label}>Te mandamos un código a {step.email}.</Text>
-          <TextInput
-            style={styles.input}
-            value={codeInput}
-            onChangeText={setCodeInput}
-            placeholder="123456"
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            textContentType="oneTimeCode"
-            maxLength={10}
-            editable={!busy}
-            onSubmitEditing={confirmCode}
-          />
-          <PrimaryButton label="Entrar" onPress={confirmCode} busy={busy} />
-          <Pressable
-            disabled={busy}
-            onPress={() => {
-              setError(null);
-              setStep({ kind: 'email' });
-            }}
-          >
-            <Text style={styles.link}>Usar otro mail o pedir otro código</Text>
-          </Pressable>
-        </>
-      )}
-
-      {error && (
-        <Text style={styles.error} accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-    </KeyboardAvoidingView>
+    <AuthScreen layout="signIn" blocking={form.blocking} onDismissBlocking={form.dismissBlocking}>
+      <FormCard
+        title="¡Qué bueno verte!"
+        subtitle="Ingresá tus credenciales"
+        actionLabel="Ingresar"
+        onAction={onSubmit}
+        actionDisabled={form.pending}
+        footer={
+          <AuthPrompt question="¿No tenés una cuenta?">
+            <AuthLink label="Registrate" onPress={() => router.push('/sign-up')} />
+          </AuthPrompt>
+        }
+      >
+        <EmailField
+          value={form.values.email}
+          onChangeText={(text) => form.setValue('email', text)}
+          error={form.errors.email}
+        />
+        <PasswordField
+          value={form.values.password}
+          onChangeText={(text) => form.setValue('password', text)}
+          error={form.errors.password}
+          onSubmitEditing={onSubmit}
+        />
+        {form.message ? <FormMessage message={form.message.text} tone={form.message.tone} /> : null}
+        <AuthPrompt question="¿Olvidaste tu contraseña?">
+          <AuthLink label="Recuperar" tone="subtle" onPress={() => router.push('/recover')} />
+        </AuthPrompt>
+      </FormCard>
+    </AuthScreen>
   );
 }
-
-function PrimaryButton({
-  label,
-  onPress,
-  busy,
-}: {
-  label: string;
-  onPress: () => void;
-  busy: boolean;
-}) {
-  return (
-    <Pressable
-      style={[styles.button, busy && styles.buttonDisabled]}
-      onPress={onPress}
-      disabled={busy}
-      accessibilityRole="button"
-    >
-      {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{label}</Text>}
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 48, fontWeight: '600', textAlign: 'center', marginBottom: 24 },
-  label: { fontSize: 16 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  button: { backgroundColor: '#208AEF', borderRadius: 8, padding: 14, alignItems: 'center' },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  link: { color: '#208AEF', textAlign: 'center', padding: 8 },
-  error: { color: '#D93025', textAlign: 'center' },
-});

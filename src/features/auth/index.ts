@@ -1,2 +1,10 @@
+export { legalDocumentIdSchema, legalDocuments, type LegalDocumentId } from './domain/legal';
+export { AuthFlowProvider } from './ui/auth-flow-provider';
+export { LegalScreen } from './ui/legal-screen';
+export { LoadingScreen } from './ui/loading-screen';
+export { RecoverScreen } from './ui/recover-screen';
+export { ResetPasswordScreen } from './ui/reset-password-screen';
 export { SessionProvider, useSession } from './ui/session-provider';
 export { SignInScreen } from './ui/sign-in-screen';
+export { SignUpScreen } from './ui/sign-up-screen';
+export { VerifyCodeScreen } from './ui/verify-code-screen';
