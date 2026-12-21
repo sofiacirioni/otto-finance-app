@@ -7,4 +7,5 @@ export { NewPasswordScreen } from './ui/new-password-screen';
 export { SessionProvider, useSession } from './ui/session-provider';
 export { SignInScreen } from './ui/sign-in-screen';
 export { SignUpScreen } from './ui/sign-up-screen';
+export { useSignOutRedirect } from './ui/use-sign-out-redirect';
 export { VerifyCodeScreen } from './ui/verify-code-screen';

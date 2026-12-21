@@ -12,7 +12,13 @@ import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import { ThemeProvider } from '@/components/theme-provider';
-import { AuthFlowProvider, LoadingScreen, SessionProvider, useSession } from '@/features/auth';
+import {
+  AuthFlowProvider,
+  LoadingScreen,
+  SessionProvider,
+  useSession,
+  useSignOutRedirect,
+} from '@/features/auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -44,6 +50,8 @@ function RootNavigator() {
   // Mientras se restablece la contraseña hay sesión, pero no hay que dejar el formulario
   // hasta guardar la contraseña nueva (ADR 0007).
   const signedIn = !!session && !isRecoveringPassword;
+  // Al cerrar sesión, al login: no a la última pantalla de acceso que quedó en el historial.
+  useSignOutRedirect(signedIn);
 
   // El splash nativo da paso a la pantalla de carga de Figma, que no tiene textos: no
   // depende de las fuentes.
