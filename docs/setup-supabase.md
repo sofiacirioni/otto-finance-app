@@ -72,7 +72,8 @@ La app nunca usa links: las plantillas muestran el código (`{{ .Token }}`). En 
 
 1. **Registro**: Crear cuenta → llega el código → Confirmar → entra al home. "Reenviar código" manda otro.
 2. **Login**: Cerrar sesión → mail y contraseña → entra. Cerrar y reabrir la app mantiene la sesión.
-3. **Recuperar**: ¿Olvidaste tu contraseña? → llega el código → código y contraseña nueva → entra al home, y la contraseña nueva sirve para el login.
+3. **Recuperar**: ¿Olvidaste tu contraseña? → mail → Enviar código → llega el código → al escribir los 6 dígitos pasa sola a Nueva contraseña → Guardar → entra al home, y la contraseña nueva sirve para el login.
+4. **Reenviar código**: en la pantalla del código, el link se habilita a los 30 segundos. Si Supabase responde con un error de límite al reenviar, revisar en **Authentication → Rate Limits** que el intervalo mínimo entre mails por usuario no sea mayor a 30 segundos.
 
 ## Base de datos: desarrollo local y migraciones
 
