@@ -56,6 +56,15 @@ El PNG de Figma es un cuadro de 24 px (la imagen de 612 px a escala 0,0392) con 
 
 El cuadrado blanco queda vacío y se ve el fondo `background/surface`, que es el blanco del sistema (no `#ffffff`). Un test compara los colores del patrón con los del PNG de Figma en los cuatro temas.
 
+### Íconos del menú: el mismo script, con colores por rol
+
+Los íconos de la barra inferior (`home-icon`, `profile-icon`, `resume-icon`, `chat-bot-icon` y el `add-circle` del componente `menu`) no son Ionicons: son vectores propios de Figma con variante inactiva (de línea) y activa (rellena). Entran por el mismo script, como `kind: "icon"` en `manifest.json`, con dos diferencias (agregado el 2026-12-21):
+
+- **SVG del nodo solo.** Se usa el SVG del tamaño del ícono que devuelven `download_assets` o `get_design_context`, no el export con el canvas. El grupo raíz es el que nombra `figmaName`.
+- **Sin colores fijos.** El color de un ícono depende del tema y del estado (activo: `background/accent`; inactivo: `icon/primary`). `colors` del manifest traduce cada hex de Figma a un rol (`color`, o `fill`/`plus`/`border` en el +) y el componente generado recibe `colors`. El script falla si aparece un hex sin rol, y un test verifica que el módulo generado no tenga ningún hex.
+
+Se generan en `src/features/navigation/ui/generated/menu-icons.tsx` y se dibujan con `IconView`. En Figma solo está el ícono de Otto: los otros temas lo usan hasta que existan los suyos (`petTabIcons` en `main-menu.tsx`).
+
 ### API
 
 - `Pet`, `Deco`, `PatternBackground` y `EmptyIllustration` toman la mascota del tema activo si no se les pasa `name`.
@@ -65,8 +74,8 @@ El cuadrado blanco queda vacío y se ve el fondo `background/surface`, que es el
 ## Para regenerar
 
 1. Exportar como SVG cada nodo de `manifest.json` (por ejemplo, con `download_assets` del MCP de Figma) y guardarlo como `<file>.svg` en una carpeta.
-2. `node scripts/illustrations/generate.mjs <carpeta>`
-3. `npx jest src/features/pet`: el test de colores avisa si apareció un color fuera de `Illustration`.
+2. `node scripts/illustrations/generate.mjs <carpeta>`. Con `--only <kind>` (`icon`, `pet`, `notFound`, `deco`, `accessory`) se regenera solo ese grupo y alcanza con exportar sus SVG.
+3. `npx jest src/features/pet src/features/navigation`: el test de colores avisa si apareció un color fuera de `Illustration`, o un hex fijo en los íconos.
 
 Si cambia la posición o el tamaño de un componente en Figma, hay que actualizar su marco en `manifest.json`.
 

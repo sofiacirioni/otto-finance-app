@@ -1,13 +1,22 @@
 #!/usr/bin/env node
 /**
- * Genera los componentes de las ilustraciones (Pet, Not found, Deco, Accessory) a partir de
- * los SVG exportados de Figma. Ver docs/decisiones/0006-ilustraciones-svg.md.
+ * Genera los componentes de las ilustraciones (Pet, Not found, Deco, Accessory) y de los
+ * íconos del menú a partir de los SVG exportados de Figma. Ver
+ * docs/decisiones/0006-ilustraciones-svg.md.
  *
- * Uso: node scripts/illustrations/generate.mjs <carpeta-con-los-svg>
+ * Uso: node scripts/illustrations/generate.mjs <carpeta-con-los-svg> [--only <kind>]
  *
- * La carpeta tiene que tener un SVG por entrada de `manifest.json`, con el nombre `<file>.svg`,
- * exportado desde Figma tal cual (el export trae el fondo del canvas, el rectángulo de la
- * página y el borde del component set; este script se queda solo con la variante).
+ * La carpeta tiene que tener un SVG por entrada de `manifest.json`, con el nombre `<file>.svg`.
+ * - Ilustraciones: exportadas desde Figma tal cual (el export trae el fondo del canvas, el
+ *   rectángulo de la página y el borde del component set; este script se queda solo con la
+ *   variante).
+ * - Íconos (`kind: "icon"`): el SVG del nodo solo, del tamaño del ícono (el que devuelven
+ *   `download_assets` o `get_design_context` del MCP de Figma). Sus colores no quedan fijos:
+ *   `colors` del manifest traduce cada hex a un rol, y el componente recibe el color de cada
+ *   rol, que sale de los tokens del tema.
+ *
+ * `--only <kind>` regenera solo ese grupo (`icon`, `pet`, `notFound`, `deco`, `accessory`), así
+ * no hace falta exportar todo de nuevo para cambiar un ícono.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,12 +26,17 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const outDir = join(root, 'src/features/pet/ui/generated');
+const iconOutDir = join(root, 'src/features/navigation/ui/generated');
 
-const svgDir = process.argv[2];
-if (!svgDir) {
-  console.error('Uso: node scripts/illustrations/generate.mjs <carpeta-con-los-svg>');
+const kinds = ['pet', 'notFound', 'deco', 'accessory', 'icon'];
+const [svgDir, onlyFlag, onlyKind] = process.argv.slice(2);
+if (!svgDir || (onlyFlag && (onlyFlag !== '--only' || !kinds.includes(onlyKind)))) {
+  console.error(
+    `Uso: node scripts/illustrations/generate.mjs <carpeta-con-los-svg> [--only ${kinds.join('|')}]`,
+  );
   process.exit(1);
 }
+const wants = (kind) => !onlyKind || onlyKind === kind;
 
 const manifest = JSON.parse(readFileSync(join(here, 'manifest.json'), 'utf8'));
 
@@ -72,8 +86,11 @@ const droppedAttrs = new Set(['id', 'style', 'maskUnits', 'xmlns', 'mask']);
 const camel = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const normalizeColor = (value) => (/^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : value);
 
-/** Convierte un nodo en JSX. `refs` traduce ids de máscaras/recortes a ids únicos. */
-function toJsx(node, refs, used) {
+/**
+ * Convierte un nodo en JSX. `refs` traduce ids de máscaras/recortes a ids únicos.
+ * Con `colorRoles` (íconos), cada color se reemplaza por `colors.<rol>`.
+ */
+function toJsx(node, refs, used, colorRoles) {
   const name = elementNames[node.tag];
   if (!name) throw new Error(`Elemento SVG no soportado: <${node.tag}>`);
 
@@ -84,6 +101,12 @@ function toJsx(node, refs, used) {
     if (key === 'clip-path') {
       value = refUrl(value, refs, used);
     }
+    if (colorRoles && /^#[0-9a-f]{6}$/.test(value)) {
+      const role = colorRoles[value];
+      if (!role) throw new Error(`Color sin rol en "colors" del manifest: ${value}`);
+      // Expresión JSX, no string: se marca para escribirla sin comillas.
+      value = { expr: `colors.${role}` };
+    }
     attrs.push([camel(key), value]);
   }
   // Las máscaras de Figma acá son siempre una forma opaca: se dibujan como recorte.
@@ -91,15 +114,16 @@ function toJsx(node, refs, used) {
   // Sin `fill`, SVG pinta negro: el export de Figma depende de `fill="none"` en la raíz.
   if (shapes.has(node.tag) && !('fill' in node.attrs)) attrs.push(['fill', 'none']);
 
-  const props = attrs.map(([k, v]) => `${k}="${v}"`).join(' ');
+  const props = attrs
+    .map(([k, v]) => (typeof v === 'object' ? `${k}={${v.expr}}` : `${k}="${v}"`))
+    .join(' ');
   const children = node.children.filter((c) => c.tag !== 'mask');
+  const childrenJsx = () => children.map((c) => toJsx(c, refs, used, colorRoles)).join('\n');
 
   // Un <g> sin atributos útiles no aporta nada: se reemplaza por sus hijos.
-  if (node.tag === 'g' && attrs.length === 0) {
-    return children.map((c) => toJsx(c, refs, used)).join('\n');
-  }
+  if (node.tag === 'g' && attrs.length === 0) return childrenJsx();
   if (children.length === 0) return `<${name} ${props} />`;
-  return `<${name} ${props}>\n${children.map((c) => toJsx(c, refs, used)).join('\n')}\n</${name}>`;
+  return `<${name} ${props}>\n${childrenJsx()}\n</${name}>`;
 }
 
 function refUrl(value, refs, used) {
@@ -177,6 +201,31 @@ function convert(item) {
   };
 }
 
+/** Un ícono: el SVG del nodo solo, con los colores reemplazados por roles. */
+function convertIcon(item) {
+  const xml = readFileSync(join(svgDir, `${item.file}.svg`), 'utf8');
+  const doc = parse(xml);
+  const svg = doc.children[0];
+  const group = [...walk(doc)].find((n) => n.tag === 'g' && n.attrs.id === item.figmaName);
+  if (!group) throw new Error(`${item.file}: no encontré el grupo "${item.figmaName}"`);
+
+  const colorRoles = Object.fromEntries(
+    Object.entries(item.colors).map(([hex, role]) => [hex.toLowerCase(), role]),
+  );
+  const roles = [...new Set(Object.values(colorRoles))].sort();
+  const componentName = item.file
+    .split('-')
+    .map((s) => s[0].toUpperCase() + s.slice(1))
+    .join('');
+  return {
+    componentName,
+    width: Number(svg.attrs.width),
+    height: Number(svg.attrs.height),
+    roles,
+    jsx: group.children.map((c) => toJsx(c, new Map(), new Set(), colorRoles)).join('\n'),
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Archivos generados
 
@@ -223,10 +272,55 @@ ${body}
   return path;
 }
 
+function writeIconModule(fileName, exportName, comment, entries) {
+  const allJsx = entries.map(([, e]) => e.jsx).join('\n');
+  const body = entries
+    .map(([key, e]) => {
+      const roles = e.roles.map((r) => JSON.stringify(r)).join(' | ');
+      return `  ${JSON.stringify(key)}: {
+    width: ${e.width},
+    height: ${e.height},
+    Content: function ${e.componentName}({ colors }: IconContentProps<${roles}>) {
+      return (
+        <>
+${e.jsx}
+        </>
+      );
+    },
+  },`;
+    })
+    .join('\n');
+
+  const source = `${header}
+import { ${usedElements(allJsx).join(', ')} } from 'react-native-svg';
+
+import type { IconContentProps } from '../icon';
+
+/** ${comment} */
+export const ${exportName} = {
+${body}
+};
+`;
+  const path = join(iconOutDir, fileName);
+  writeFileSync(path, source);
+  return path;
+}
+
 const byKind = (kind) => manifest.items.filter((i) => i.kind === kind);
 const written = [];
 
-for (const pet of ['otto', 'mike', 'saku', 'pepe']) {
+if (wants('icon')) {
+  written.push(
+    writeIconModule(
+      'menu-icons.tsx',
+      'menuIcons',
+      'Íconos de la barra inferior (componente `menu` de Figma), en estado inactivo y activo.',
+      byKind('icon').map((i) => [i.key, convertIcon(i)]),
+    ),
+  );
+}
+
+for (const pet of wants('pet') ? ['otto', 'mike', 'saku', 'pepe'] : []) {
   const entries = byKind('pet')
     .filter((i) => i.key.startsWith(`${pet}/`))
     .map((i) => [i.key.split('/')[1], convert(i)]);
@@ -240,30 +334,36 @@ for (const pet of ['otto', 'mike', 'saku', 'pepe']) {
   );
 }
 
-written.push(
-  writeModule(
-    'not-found.tsx',
-    'notFoundIllustrations',
-    'Ilustración "Not found" de cada mascota (variante `Expresion=Not found` de `Pet` en Figma).',
-    byKind('notFound').map((i) => [i.key, convert(i)]),
-  ),
-);
-written.push(
-  writeModule(
-    'deco.tsx',
-    'decoIllustrations',
-    'Decoración de cada tema (componente `Deco` de Figma): estrella, hoja, sakura y nube.',
-    byKind('deco').map((i) => [i.key, convert(i)]),
-  ),
-);
-written.push(
-  writeModule(
-    'accessory.tsx',
-    'accessoryIllustrations',
-    'Gorros (componente `Accessory` de Figma).',
-    byKind('accessory').map((i) => [i.key, convert(i)]),
-  ),
-);
+if (wants('notFound')) {
+  written.push(
+    writeModule(
+      'not-found.tsx',
+      'notFoundIllustrations',
+      'Ilustración "Not found" de cada mascota (variante `Expresion=Not found` de `Pet` en Figma).',
+      byKind('notFound').map((i) => [i.key, convert(i)]),
+    ),
+  );
+}
+if (wants('deco')) {
+  written.push(
+    writeModule(
+      'deco.tsx',
+      'decoIllustrations',
+      'Decoración de cada tema (componente `Deco` de Figma): estrella, hoja, sakura y nube.',
+      byKind('deco').map((i) => [i.key, convert(i)]),
+    ),
+  );
+}
+if (wants('accessory')) {
+  written.push(
+    writeModule(
+      'accessory.tsx',
+      'accessoryIllustrations',
+      'Gorros (componente `Accessory` de Figma).',
+      byKind('accessory').map((i) => [i.key, convert(i)]),
+    ),
+  );
+}
 
 // Rutas relativas: en Windows `npx` corre en una shell y la ruta del proyecto puede tener espacios.
 execFileSync('npx', ['prettier', '--write', ...written.map((p) => relative(root, p))], {
@@ -271,4 +371,6 @@ execFileSync('npx', ['prettier', '--write', ...written.map((p) => relative(root,
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
-console.log(`Listo: ${written.length} archivos en ${outDir}`);
+console.log(
+  `Listo: ${written.length} archivos:\n${written.map((p) => relative(root, p)).join('\n')}`,
+);
