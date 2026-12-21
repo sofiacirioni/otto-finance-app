@@ -703,6 +703,98 @@
         "width": 354,
         "height": 358
       }
+    },
+    {
+      "file": "menu-home-inactive",
+      "kind": "icon",
+      "key": "home/inactive",
+      "nodeId": "121:3635",
+      "figmaName": "home-icon",
+      "colors": {
+        "#461302": "color"
+      }
+    },
+    {
+      "file": "menu-home-active",
+      "kind": "icon",
+      "key": "home/active",
+      "nodeId": "121:3636",
+      "figmaName": "home-icon",
+      "colors": {
+        "#dd6202": "color"
+      }
+    },
+    {
+      "file": "menu-profile-inactive",
+      "kind": "icon",
+      "key": "profile/inactive",
+      "nodeId": "121:3739",
+      "figmaName": "profile-icon",
+      "colors": {
+        "#461302": "color"
+      }
+    },
+    {
+      "file": "menu-profile-active",
+      "kind": "icon",
+      "key": "profile/active",
+      "nodeId": "121:3740",
+      "figmaName": "profile-icon",
+      "colors": {
+        "#dd6202": "color"
+      }
+    },
+    {
+      "file": "menu-summary-inactive",
+      "kind": "icon",
+      "key": "summary/inactive",
+      "nodeId": "121:3695",
+      "figmaName": "resume-icon",
+      "colors": {
+        "#461302": "color"
+      }
+    },
+    {
+      "file": "menu-summary-active",
+      "kind": "icon",
+      "key": "summary/active",
+      "nodeId": "121:3696",
+      "figmaName": "resume-icon",
+      "colors": {
+        "#dd6202": "color"
+      }
+    },
+    {
+      "file": "menu-pet-otto-inactive",
+      "kind": "icon",
+      "key": "pet-otto/inactive",
+      "nodeId": "121:3729",
+      "figmaName": "chat-bot-icon",
+      "colors": {
+        "#461302": "color"
+      }
+    },
+    {
+      "file": "menu-pet-otto-active",
+      "kind": "icon",
+      "key": "pet-otto/active",
+      "nodeId": "121:3730",
+      "figmaName": "chat-bot-icon",
+      "colors": {
+        "#dd6202": "color"
+      }
+    },
+    {
+      "file": "menu-add",
+      "kind": "icon",
+      "key": "add",
+      "nodeId": "124:603",
+      "figmaName": "add-circle",
+      "colors": {
+        "#dd6202": "fill",
+        "#fafafa": "plus",
+        "#461302": "border"
+      }
     }
   ]
 }
