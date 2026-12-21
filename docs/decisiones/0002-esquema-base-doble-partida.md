@@ -53,7 +53,7 @@ Una transacción sin asientos en categorías es una transferencia: no aparece en
 
 Las tres son `SECURITY DEFINER` con `search_path = ''`, usan siempre `auth.uid()` (nunca reciben un `user_id`), solo las ejecuta `authenticated` y dependen de las FKs compuestas para rechazar cuentas o categorías de otro usuario.
 
-Cuentas y categorías sí se escriben directo con RLS: no tienen invariantes entre filas.
+Categorías se escriben directo con RLS: no tienen invariantes entre filas. Las cuentas también lo hacían hasta el ADR 0008, que las pasó a funciones (`crear_cuenta`, `editar_cuenta`, `archivar_cuenta`) para crear el saldo inicial junto con la cuenta y bloquear las archivadas.
 
 ### Alta de usuario
 

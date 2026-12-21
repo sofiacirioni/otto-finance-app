@@ -235,6 +235,25 @@ export type Database = {
     };
     Functions: {
       anular_transaccion: { Args: { p_transaction_id: string }; Returns: undefined };
+      archivar_cuenta: { Args: { p_account_id: string; p_archived: boolean }; Returns: undefined };
+      crear_cuenta: {
+        Args: {
+          p_currency: Database['public']['Enums']['currency_code'];
+          p_name: string;
+          p_opening_balance?: number;
+          p_type: Database['public']['Enums']['account_type'];
+        };
+        Returns: string;
+      };
+      editar_cuenta: {
+        Args: {
+          p_account_id: string;
+          p_name: string;
+          p_opening_balance: number;
+          p_type: Database['public']['Enums']['account_type'];
+        };
+        Returns: undefined;
+      };
       editar_transaccion: {
         Args: {
           p_description: string;

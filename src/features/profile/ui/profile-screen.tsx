@@ -1,7 +1,9 @@
-import { Link } from 'expo-router';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Link, useRouter } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/text';
+import { useTheme } from '@/components/theme-provider';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { SecondaryButton } from '@/components/ui';
 import { stroke } from '@/constants/tokens';
@@ -9,11 +11,12 @@ import { useSession } from '@/features/auth';
 import { ScreenLayout } from '@/features/navigation';
 
 /**
- * Perfil (Etapa 1, sin diseño en Figma todavía): tema y cerrar sesión. Las demás opciones del
- * spec (cuentas, categorías…) se suman con cada tarea.
+ * Perfil (Etapa 1, sin diseño en Figma todavía): cuentas, tema y cerrar sesión. Las demás
+ * opciones del spec (categorías…) se suman con cada tarea.
  */
 export function ProfileScreen() {
   const { session, signOut } = useSession();
+  const router = useRouter();
 
   return (
     <ScreenLayout>
@@ -28,6 +31,8 @@ export function ProfileScreen() {
             </Text>
           ) : null}
         </View>
+
+        <MenuRow label="Cuentas" onPress={() => router.push('/cuentas')} />
 
         <View
           className="gap-3 rounded-large border-border-primary bg-background-surface p-4"
@@ -50,5 +55,27 @@ export function ProfileScreen() {
         ) : null}
       </View>
     </ScreenLayout>
+  );
+}
+
+/** Una opción de Perfil que abre otra pantalla. */
+function MenuRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="flex-row items-center justify-between rounded-large border-border-primary px-4 py-4"
+      style={({ pressed }) => ({
+        borderWidth: stroke.fine,
+        backgroundColor: pressed
+          ? colors['background/primary-disabled']
+          : colors['background/surface'],
+      })}
+    >
+      <Text variant="subtitle">{label}</Text>
+      <Ionicons name="chevron-forward" size={24} color={colors['icon/primary']} />
+    </Pressable>
   );
 }
