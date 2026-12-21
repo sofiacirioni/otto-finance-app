@@ -65,7 +65,7 @@ function RootNavigator() {
         <Stack.Screen name="sign-up" />
         <Stack.Screen name="verify" />
         <Stack.Screen name="recover" />
-        <Stack.Screen name="reset-password" />
+        <Stack.Screen name="new-password" />
       </Stack.Protected>
       {/* Términos y Privacidad: se abren desde el registro y, más adelante, desde la app. */}
       <Stack.Screen name="legal/[doc]" />

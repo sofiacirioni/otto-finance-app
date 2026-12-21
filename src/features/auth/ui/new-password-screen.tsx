@@ -4,43 +4,39 @@ import { useEffect } from 'react';
 import { FormCard } from '@/components/ui';
 
 import { resetPasswordSchema } from '../domain/credentials';
-import { CodeField, PasswordField } from './auth-fields';
-import { useAuthFlow } from './auth-flow-provider';
+import { PasswordField } from './auth-fields';
 import { FormMessage } from './auth-links';
 import { AuthScreen } from './auth-screen';
 import { useSession } from './session-provider';
 import { useAuthForm } from './use-auth-form';
 
 /**
- * 1.1.2. Recuperar-confirmación: código y contraseña nueva. El campo del código no está en
- * Figma; hace falta porque la recuperación usa códigos (ADR 0007).
+ * Nueva contraseña: el último paso de la recuperación, después de verificar el código. Al
+ * guardar termina la recuperación y la sesión lleva al home.
  */
-export function ResetPasswordScreen() {
-  const { email } = useAuthFlow();
-  const { resetPassword, endPasswordRecovery } = useSession();
-  const form = useAuthForm(resetPasswordSchema, { code: '', password: '', confirmPassword: '' });
+export function NewPasswordScreen() {
+  const { session, isRecoveringPassword, updatePassword, endPasswordRecovery } = useSession();
+  const form = useAuthForm(resetPasswordSchema, { password: '', confirmPassword: '' });
 
-  // Si la persona sale con la recuperación a medias, las rutas vuelven a seguir a la sesión.
+  // Si la persona sale sin guardar (vuelve atrás), la recuperación termina al desmontar y la
+  // sesión del código sigue: ya demostró que el mail es suyo (ADR 0007).
   useEffect(() => endPasswordRecovery, [endPasswordRecovery]);
 
-  if (!email) return <Redirect href="/sign-in" />;
+  // Solo tiene sentido con un código de recuperación verificado. Recién guardada la contraseña
+  // hay sesión y el guard de `_layout` ya lleva al home: no redirigir al login.
+  if (!isRecoveringPassword) return session ? null : <Redirect href="/sign-in" />;
 
-  const onSubmit = () => form.submit((value) => resetPassword(email, value));
+  const onSubmit = () => form.submit(updatePassword);
 
   return (
     <AuthScreen layout="form" blocking={form.blocking} onDismissBlocking={form.dismissBlocking}>
       <FormCard
-        title="Restablecer"
-        subtitle="Ingresá el código que te enviamos y tu nueva contraseña"
-        actionLabel="Confirmar"
+        title="Nueva contraseña"
+        subtitle="Elegí una contraseña nueva para tu cuenta"
+        actionLabel="Guardar"
         onAction={onSubmit}
         actionDisabled={form.pending}
       >
-        <CodeField
-          value={form.values.code}
-          onChangeText={(text) => form.setValue('code', text)}
-          error={form.errors.code}
-        />
         <PasswordField
           isNew
           value={form.values.password}

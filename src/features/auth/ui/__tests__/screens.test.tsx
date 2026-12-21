@@ -6,11 +6,11 @@ import { ThemeProvider } from '@/components/theme-provider';
 
 import * as auth from '../../data/auth-repository';
 import type { AuthResult } from '../../data/auth-repository';
-import { AuthFlowProvider, useAuthFlow } from '../auth-flow-provider';
+import { AuthFlowProvider, useAuthFlow, type CodeFlow } from '../auth-flow-provider';
 import { LegalScreen } from '../legal-screen';
+import { NewPasswordScreen } from '../new-password-screen';
 import { RecoverScreen } from '../recover-screen';
-import { ResetPasswordScreen } from '../reset-password-screen';
-import { SessionProvider } from '../session-provider';
+import { SessionProvider, useSession } from '../session-provider';
 import { SignInScreen } from '../sign-in-screen';
 import { SignUpScreen } from '../sign-up-screen';
 import { VerifyCodeScreen } from '../verify-code-screen';
@@ -21,7 +21,8 @@ jest.mock('../../data/auth-repository', () => ({
   verifySignupCode: jest.fn(),
   resendSignupCode: jest.fn(),
   sendRecoveryCode: jest.fn(),
-  resetPassword: jest.fn(),
+  verifyRecoveryCode: jest.fn(),
+  updatePassword: jest.fn(),
   signOut: jest.fn(),
   getSession: jest.fn(() => Promise.resolve(null)),
   onSessionChange: jest.fn(() => () => {}),
@@ -59,24 +60,42 @@ const fail = (failure: Extract<AuthResult, { ok: false }>['failure']): AuthResul
   failure,
 });
 
-/** Deja un mail en el flujo, como lo haría la pantalla anterior. */
-function WithEmail({ email, children }: { email: string; children: ReactElement }) {
-  const flow = useAuthFlow();
-  useEffect(() => flow.setEmail(email), [email, flow]);
-  return flow.email ? children : null;
+type Setup = { email?: string; flow?: CodeFlow; recovering?: boolean };
+
+/**
+ * Prepara el estado que dejan las pantallas anteriores: el mail y el flujo del código y, con
+ * `recovering`, un código de recuperación ya verificado.
+ */
+function Prepared({
+  email,
+  flow = 'signup',
+  recovering,
+  children,
+}: Setup & { children: ReactElement }) {
+  const auth = useAuthFlow();
+  const session = useSession();
+  const { startCodeFlow } = auth;
+  const { verifyRecoveryCode } = session;
+  useEffect(() => {
+    if (email) startCodeFlow(flow, email);
+    if (recovering) void verifyRecoveryCode(email ?? '', '123456');
+  }, [email, flow, recovering, startCodeFlow, verifyRecoveryCode]);
+  const ready = (!email || auth.email) && (!recovering || session.isRecoveringPassword);
+  return ready ? children : null;
 }
 
-function ShowFlowEmail() {
-  return <Text>{`flujo:${useAuthFlow().email}`}</Text>;
+function ShowFlow() {
+  const { flow, email } = useAuthFlow();
+  return <Text>{`flujo:${flow}:${email}`}</Text>;
 }
 
-async function renderScreen(ui: ReactElement, email?: string) {
+async function renderScreen(ui: ReactElement, setup: Setup = {}) {
   return render(
     <ThemeProvider>
       <SessionProvider>
         <AuthFlowProvider>
-          {email ? <WithEmail email={email}>{ui}</WithEmail> : ui}
-          <ShowFlowEmail />
+          <Prepared {...setup}>{ui}</Prepared>
+          <ShowFlow />
         </AuthFlowProvider>
       </SessionProvider>
     </ThemeProvider>,
@@ -162,7 +181,7 @@ describe('SignInScreen', () => {
 
     expect(repo.resendSignupCode).toHaveBeenCalledWith('ana@mail.com');
     expect(mockRouter.push).toHaveBeenCalledWith('/verify');
-    expect(screen.getByText('flujo:ana@mail.com')).toBeTruthy();
+    expect(screen.getByText('flujo:signup:ana@mail.com')).toBeTruthy();
   });
 
   it('los links llevan a recuperar y a registrarse', async () => {
@@ -205,7 +224,7 @@ describe('SignUpScreen', () => {
       password: 'contraseña-larga',
     });
     expect(mockRouter.push).toHaveBeenCalledWith('/verify');
-    expect(screen.getByText('flujo:ana@mail.com')).toBeTruthy();
+    expect(screen.getByText('flujo:signup:ana@mail.com')).toBeTruthy();
   });
 
   it('el aviso legal abre Términos y Privacidad', async () => {
@@ -218,86 +237,199 @@ describe('SignUpScreen', () => {
 });
 
 describe('VerifyCodeScreen', () => {
+  const signup: Setup = { email: 'ana@mail.com', flow: 'signup' };
+  const recovery: Setup = { email: 'ana@mail.com', flow: 'recovery' };
+
   it('sin mail en el flujo vuelve al login', async () => {
     await renderScreen(<VerifyCodeScreen />);
     expect(screen.getByText('redirect:/sign-in')).toBeTruthy();
   });
 
-  it('valida el código de 6 dígitos y lo verifica', async () => {
-    repo.verifySignupCode.mockResolvedValue(OK);
-    await renderScreen(<VerifyCodeScreen />, 'ana@mail.com');
+  it('valida el código con Confirmar', async () => {
+    await renderScreen(<VerifyCodeScreen />, signup);
     await type('Código', '123');
     await press('Confirmar');
     expect(screen.getByText('El código son 6 números.')).toBeTruthy();
+    expect(repo.verifySignupCode).not.toHaveBeenCalled();
+  });
+
+  it('con los 6 dígitos verifica sola, sin tocar Confirmar', async () => {
+    repo.verifySignupCode.mockResolvedValue(OK);
+    await renderScreen(<VerifyCodeScreen />, signup);
+    await type('Código', '12345');
+    expect(repo.verifySignupCode).not.toHaveBeenCalled();
 
     await type('Código', '123456');
-    await press('Confirmar');
+    expect(repo.verifySignupCode).toHaveBeenCalledTimes(1);
     expect(repo.verifySignupCode).toHaveBeenCalledWith('ana@mail.com', '123456');
   });
 
-  it('Reenviar código manda otro y lo avisa', async () => {
-    repo.resendSignupCode.mockResolvedValue(OK);
-    await renderScreen(<VerifyCodeScreen />, 'ana@mail.com');
-    await pressLink('Reenviar código');
-
-    expect(repo.resendSignupCode).toHaveBeenCalledWith('ana@mail.com');
-    expect(screen.getByText('Te enviamos un código nuevo a ana@mail.com.')).toBeTruthy();
+  it('un código incorrecto queda marcado en el campo', async () => {
+    repo.verifySignupCode.mockResolvedValue(
+      fail({ kind: 'field', field: 'code', message: 'El código venció o no es correcto.' }),
+    );
+    await renderScreen(<VerifyCodeScreen />, signup);
+    await type('Código', '000000');
+    expect(screen.getByText('El código venció o no es correcto.')).toBeTruthy();
   });
 
-  it('¿Ya tenías cuenta? vuelve al login', async () => {
-    await renderScreen(<VerifyCodeScreen />, 'ana@mail.com');
-    expect(screen.getByText(/¿Ya tenías cuenta\?/)).toBeTruthy();
+  it('muestra el mail y Volver regresa a la pantalla anterior para corregirlo', async () => {
+    mockRouter.canGoBack.mockReturnValue(true);
+    await renderScreen(<VerifyCodeScreen />, signup);
+    expect(screen.getByText(/dígitos a ana@mail\.com\./)).toBeTruthy();
+
+    await press('Volver');
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('Volver lleva al login si la pantalla se abrió directo', async () => {
+    mockRouter.canGoBack.mockReturnValue(false);
+    await renderScreen(<VerifyCodeScreen />, signup);
+    await press('Volver');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/sign-in');
+  });
+
+  it('en el registro habla de confirmar la cuenta y ofrece volver al login', async () => {
+    await renderScreen(<VerifyCodeScreen />, signup);
+    expect(screen.getByText(/para confirmar tu cuenta/)).toBeTruthy();
     await pressLink('Iniciá sesión');
     expect(mockRouter.dismissTo).toHaveBeenCalledWith('/sign-in');
   });
 
-  it('un límite de envíos se muestra en el formulario', async () => {
-    repo.resendSignupCode.mockResolvedValue(
-      fail({ kind: 'form', message: 'Pediste muchos códigos seguidos.' }),
-    );
-    await renderScreen(<VerifyCodeScreen />, 'ana@mail.com');
-    await pressLink('Reenviar código');
-    expect(screen.getByText('Pediste muchos códigos seguidos.')).toBeTruthy();
+  it('en la recuperación habla de la contraseña y pasa a Nueva contraseña', async () => {
+    repo.verifyRecoveryCode.mockResolvedValue(OK);
+    await renderScreen(<VerifyCodeScreen />, recovery);
+    expect(screen.getByText(/para restablecer tu contraseña/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Iniciá sesión' })).toBeNull();
+
+    await type('Código', '123456');
+    expect(repo.verifyRecoveryCode).toHaveBeenCalledWith('ana@mail.com', '123456');
+    expect(repo.verifySignupCode).not.toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/new-password');
+  });
+
+  describe('Reenviar código', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const wait = (seconds: number) => act(async () => jest.advanceTimersByTime(seconds * 1000));
+
+    it('espera 30 segundos antes de habilitarse', async () => {
+      await renderScreen(<VerifyCodeScreen />, signup);
+      expect(screen.getByText('Reenviar código en 30 s')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Reenviar código en 30 s'));
+      expect(repo.resendSignupCode).not.toHaveBeenCalled();
+
+      await wait(29);
+      expect(screen.getByText('Reenviar código en 1 s')).toBeTruthy();
+      await wait(1);
+      expect(screen.getByRole('link', { name: 'Reenviar código' })).toBeTruthy();
+    });
+
+    it('en el registro reenvía el código de confirmación y vuelve a esperar', async () => {
+      repo.resendSignupCode.mockResolvedValue(OK);
+      await renderScreen(<VerifyCodeScreen />, signup);
+      await wait(30);
+      await pressLink('Reenviar código');
+
+      expect(repo.resendSignupCode).toHaveBeenCalledWith('ana@mail.com');
+      expect(screen.getByText('Te enviamos un código nuevo a ana@mail.com.')).toBeTruthy();
+      expect(screen.getByText('Reenviar código en 30 s')).toBeTruthy();
+    });
+
+    it('en la recuperación vuelve a mandar el código de recuperación', async () => {
+      repo.sendRecoveryCode.mockResolvedValue(OK);
+      await renderScreen(<VerifyCodeScreen />, recovery);
+      await wait(30);
+      await pressLink('Reenviar código');
+
+      expect(repo.sendRecoveryCode).toHaveBeenCalledWith('ana@mail.com');
+      expect(repo.resendSignupCode).not.toHaveBeenCalled();
+    });
+
+    it('un límite de envíos se muestra en el formulario', async () => {
+      repo.resendSignupCode.mockResolvedValue(
+        fail({ kind: 'form', message: 'Pediste muchos códigos seguidos.' }),
+      );
+      await renderScreen(<VerifyCodeScreen />, signup);
+      await wait(30);
+      await pressLink('Reenviar código');
+      expect(screen.getByText('Pediste muchos códigos seguidos.')).toBeTruthy();
+    });
+  });
+});
+
+describe('botón Volver', () => {
+  it('está en Crear cuenta y Restablecer, y no en el login', async () => {
+    mockRouter.canGoBack.mockReturnValue(true);
+    await renderScreen(<SignUpScreen />);
+    await press('Volver');
+    await renderScreen(<RecoverScreen />);
+    await press('Volver');
+    expect(mockRouter.back).toHaveBeenCalledTimes(2);
+
+    await renderScreen(<SignInScreen />);
+    expect(screen.queryByRole('button', { name: 'Volver' })).toBeNull();
   });
 });
 
 describe('RecoverScreen', () => {
-  it('manda el código y pasa a la confirmación', async () => {
+  it('manda el código y pasa a verificarlo en el flujo de recuperación', async () => {
     repo.sendRecoveryCode.mockResolvedValue(OK);
     await renderScreen(<RecoverScreen />);
-    await type('Email', 'ana@mail.com');
-    await press('Enviar');
+    await type('Email', 'Ana@mail.com');
+    await press('Enviar código');
 
     expect(repo.sendRecoveryCode).toHaveBeenCalledWith('ana@mail.com');
-    expect(mockRouter.push).toHaveBeenCalledWith('/reset-password');
+    expect(mockRouter.push).toHaveBeenCalledWith('/verify');
+    expect(screen.getByText('flujo:recovery:ana@mail.com')).toBeTruthy();
   });
 });
 
-describe('ResetPasswordScreen', () => {
-  it('pide que las contraseñas coincidan', async () => {
-    await renderScreen(<ResetPasswordScreen />, 'ana@mail.com');
-    await type('Código', '123456');
-    await type('Contraseña', 'contraseña-nueva');
-    await type('Confirmar contraseña', 'otra-contraseña');
-    await press('Confirmar');
+describe('NewPasswordScreen', () => {
+  beforeEach(() => repo.verifyRecoveryCode.mockResolvedValue(OK));
 
-    expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy();
-    expect(repo.resetPassword).not.toHaveBeenCalled();
+  it('sin un código de recuperación verificado vuelve al login', async () => {
+    await renderScreen(<NewPasswordScreen />);
+    expect(screen.getByText('redirect:/sign-in')).toBeTruthy();
   });
 
-  it('verifica el código y guarda la contraseña nueva', async () => {
-    repo.resetPassword.mockResolvedValue(OK);
-    await renderScreen(<ResetPasswordScreen />, 'ana@mail.com');
-    await type('Código', '123456');
+  it('no tiene campo de código y pide que las contraseñas coincidan', async () => {
+    await renderScreen(<NewPasswordScreen />, { email: 'ana@mail.com', recovering: true });
+    expect(screen.queryByLabelText('Código')).toBeNull();
+
+    await type('Contraseña', 'contraseña-nueva');
+    await type('Confirmar contraseña', 'otra-contraseña');
+    await press('Guardar');
+
+    expect(screen.getByText('Las contraseñas no coinciden.')).toBeTruthy();
+    expect(repo.updatePassword).not.toHaveBeenCalled();
+  });
+
+  it('guarda la contraseña nueva', async () => {
+    repo.updatePassword.mockResolvedValue(OK);
+    await renderScreen(<NewPasswordScreen />, { email: 'ana@mail.com', recovering: true });
     await type('Contraseña', 'contraseña-nueva');
     await type('Confirmar contraseña', 'contraseña-nueva');
-    await press('Confirmar');
+    await press('Guardar');
 
-    expect(repo.resetPassword).toHaveBeenCalledWith('ana@mail.com', {
-      code: '123456',
+    expect(repo.updatePassword).toHaveBeenCalledWith({
       password: 'contraseña-nueva',
       confirmPassword: 'contraseña-nueva',
     });
+  });
+
+  it('si Supabase rechaza la contraseña, la muestra en el campo', async () => {
+    repo.updatePassword.mockResolvedValue(
+      fail({ kind: 'field', field: 'password', message: 'Tiene que ser distinta de la anterior.' }),
+    );
+    await renderScreen(<NewPasswordScreen />, { email: 'ana@mail.com', recovering: true });
+    await type('Contraseña', 'contraseña-vieja');
+    await type('Confirmar contraseña', 'contraseña-vieja');
+    await press('Guardar');
+
+    expect(screen.getByText('Tiene que ser distinta de la anterior.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeTruthy();
   });
 });
 

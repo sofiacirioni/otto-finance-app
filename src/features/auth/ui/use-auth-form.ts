@@ -70,9 +70,16 @@ export function useAuthForm<T extends Record<string, unknown>>(
     }
   }
 
-  /** Valida con el schema y, si está bien, corre la acción con los valores limpios. */
-  function submit(action: (value: T) => Promise<AuthResult>, handlers?: Handlers) {
-    const validation = validateForm(schema, values);
+  /**
+   * Valida con el schema y, si está bien, corre la acción con los valores limpios. `override`
+   * sirve para enviar lo recién escrito, que todavía no está en el estado (avance automático).
+   */
+  function submit(
+    action: (value: T) => Promise<AuthResult>,
+    handlers?: Handlers,
+    override?: Partial<Record<Field, string>>,
+  ) {
+    const validation = validateForm(schema, { ...values, ...override });
     if (!validation.ok) {
       setErrors(validation.errors);
       return;

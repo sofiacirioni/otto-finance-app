@@ -7,10 +7,24 @@ type AuthLinkProps = {
   onPress: () => void;
   /** `subtle` (text/link-subtle) para volver o recuperar; `default` (text/link) para el resto. */
   tone?: 'default' | 'subtle';
+  /** Deshabilitado: texto en text/secondary, sin subrayado ni toque (por ejemplo, en espera). */
+  disabled?: boolean;
 };
 
 /** Link en línea (estilo `body links` de Figma), dentro de un `AuthPrompt` o `LegalNotice`. */
-export function AuthLink({ label, onPress, tone = 'default' }: AuthLinkProps) {
+export function AuthLink({ label, onPress, tone = 'default', disabled = false }: AuthLinkProps) {
+  if (disabled) {
+    return (
+      <Text
+        variant="smaller-body"
+        className="text-text-secondary"
+        accessibilityRole="link"
+        accessibilityState={{ disabled: true }}
+      >
+        {label}
+      </Text>
+    );
+  }
   return (
     <Text
       variant="body-links"

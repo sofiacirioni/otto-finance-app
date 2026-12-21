@@ -25,6 +25,8 @@ type AuthScreenProps = {
   layout: AuthLayoutName;
   blocking?: BlockingFailure | null;
   onDismissBlocking?: () => void;
+  /** Botón Volver arriba a la izquierda. */
+  onBack?: () => void;
   /** La tarjeta del formulario. */
   children: ReactNode;
 };
@@ -33,12 +35,24 @@ type AuthScreenProps = {
  * Pantalla de acceso: el formulario sobre el fondo de Figma o, si falló la conexión, un
  * `StateView` con Reintentar en el mismo marco que la tarjeta.
  */
-export function AuthScreen({ layout, blocking, onDismissBlocking, children }: AuthScreenProps) {
-  if (!blocking) return <AuthLayout layout={layout}>{children}</AuthLayout>;
+export function AuthScreen({
+  layout,
+  blocking,
+  onDismissBlocking,
+  onBack,
+  children,
+}: AuthScreenProps) {
+  if (!blocking) {
+    return (
+      <AuthLayout layout={layout} onBack={onBack}>
+        {children}
+      </AuthLayout>
+    );
+  }
 
   const copy = BLOCKING_COPY[blocking.kind];
   return (
-    <AuthLayout layout={layout}>
+    <AuthLayout layout={layout} onBack={onBack}>
       <View className="rounded-large bg-background-primary p-2">
         <View
           className="items-center gap-2 rounded-medium border-border-primary bg-background-surface pb-6"

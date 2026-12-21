@@ -13,14 +13,14 @@ import { useAuthForm } from './use-auth-form';
 /** 1.2.1. Registro: crea la cuenta y pasa a verificar el código que llega por mail. */
 export function SignUpScreen() {
   const router = useRouter();
-  const { setEmail } = useAuthFlow();
+  const { startCodeFlow } = useAuthFlow();
   const form = useAuthForm(signUpSchema, { email: '', password: '' });
 
   const onSubmit = () =>
     form.submit(async (value) => {
       const result = await auth.signUp(value);
       if (result.ok) {
-        setEmail(value.email);
+        startCodeFlow('signup', value.email);
         router.push('/verify');
       }
       return result;
@@ -29,7 +29,12 @@ export function SignUpScreen() {
   const goToSignIn = () => (router.canGoBack() ? router.back() : router.replace('/sign-in'));
 
   return (
-    <AuthScreen layout="form" blocking={form.blocking} onDismissBlocking={form.dismissBlocking}>
+    <AuthScreen
+      layout="form"
+      blocking={form.blocking}
+      onDismissBlocking={form.dismissBlocking}
+      onBack={goToSignIn}
+    >
       <FormCard
         title="Crear cuenta"
         subtitle="Ingresá tu email y una contraseña. Te enviaremos un código para confirmar tu cuenta"

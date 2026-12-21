@@ -62,22 +62,20 @@ export function sendRecoveryCode(email: string): Promise<AuthResult> {
 }
 
 /**
- * Verifica el código de recuperación (inicia la sesión) y guarda la contraseña nueva. Si ya hay
- * sesión, el código se usó en un intento anterior en el que falló `updateUser`: solo se reintenta
- * guardar la contraseña.
+ * Verifica el código de recuperación. Si es correcto, Supabase inicia la sesión: la contraseña
+ * nueva se guarda después, con `updatePassword` (ADR 0007).
  */
-export function resetPassword(
-  email: string,
-  { code, password }: Pick<ResetPasswordInput, 'code' | 'password'>,
-): Promise<AuthResult> {
-  return run(async () => {
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) {
-      const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' });
-      if (error) return fromError(error);
-    }
-    return fromError((await supabase.auth.updateUser({ password })).error);
-  });
+export function verifyRecoveryCode(email: string, code: string): Promise<AuthResult> {
+  return run(async () =>
+    fromError((await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })).error),
+  );
+}
+
+/** Guarda la contraseña nueva de la sesión iniciada con el código de recuperación. */
+export function updatePassword({
+  password,
+}: Pick<ResetPasswordInput, 'password'>): Promise<AuthResult> {
+  return run(async () => fromError((await supabase.auth.updateUser({ password })).error));
 }
 
 export function signOut(): Promise<AuthResult> {

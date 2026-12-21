@@ -30,12 +30,26 @@ export const otpCodeSchema = z
   .trim()
   .regex(/^\d{6}$/, { error: `El código son ${OTP_CODE_LENGTH} números.` });
 
+/** `true` cuando el texto ya es un código completo: la pantalla lo verifica sin esperar el botón. */
+export function isCompleteCode(text: string): boolean {
+  return otpCodeSchema.safeParse(text).success;
+}
+
+/** Espera antes de poder pedir otro código. */
+export const RESEND_COOLDOWN_SECONDS = 30;
+
+/** Segundos que faltan hasta `endsAt` (ms), redondeados hacia arriba; nunca negativos. */
+export function secondsUntil(endsAt: number, now: number): number {
+  return Math.max(0, Math.ceil((endsAt - now) / 1000));
+}
+
 export const signInSchema = z.object({ email: emailSchema, password: currentPasswordSchema });
 export const signUpSchema = z.object({ email: emailSchema, password: newPasswordSchema });
 export const recoverSchema = z.object({ email: emailSchema });
 export const verifyCodeSchema = z.object({ code: otpCodeSchema });
+/** Nueva contraseña, después de verificar el código de recuperación. */
 export const resetPasswordSchema = z
-  .object({ code: otpCodeSchema, password: newPasswordSchema, confirmPassword: z.string() })
+  .object({ password: newPasswordSchema, confirmPassword: z.string() })
   .refine((value) => value.password === value.confirmPassword, {
     error: 'Las contraseñas no coinciden.',
     path: ['confirmPassword'],

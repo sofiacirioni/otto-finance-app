@@ -13,7 +13,7 @@ import { useAuthForm } from './use-auth-form';
 /** 1. Login. Al entrar, la sesión nueva cambia de pantalla sola (guard de `_layout`). */
 export function SignInScreen() {
   const router = useRouter();
-  const { setEmail } = useAuthFlow();
+  const { startCodeFlow } = useAuthFlow();
   const form = useAuthForm(signInSchema, { email: '', password: '' });
 
   const onSubmit = () =>
@@ -23,7 +23,7 @@ export function SignInScreen() {
       // La cuenta no se confirmó: mandar otro código y seguir en la pantalla de verificación.
       const resent = await auth.resendSignupCode(value.email);
       if (resent.ok) {
-        setEmail(value.email);
+        startCodeFlow('signup', value.email);
         router.push('/verify');
       }
       return resent;

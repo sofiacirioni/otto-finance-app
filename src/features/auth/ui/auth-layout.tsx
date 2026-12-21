@@ -1,7 +1,17 @@
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTheme } from '@/components/theme-provider';
+import { stroke } from '@/constants/tokens';
 import { Deco, PatternBackground, Pet } from '@/features/pet';
 
 /** Una decoración, ubicada respecto de la esquina superior de la tarjeta (medidas de Figma). */
@@ -51,11 +61,13 @@ const PEEK_ROOM = 184;
 
 type AuthLayoutProps = {
   layout: AuthLayoutName;
+  /** Muestra el botón Volver arriba a la izquierda. */
+  onBack?: () => void;
   children: ReactNode;
 };
 
 /** Fondo de las pantallas de acceso: cuadrillé, decos del tema, mascota y la tarjeta al centro. */
-export function AuthLayout({ layout, children }: AuthLayoutProps) {
+export function AuthLayout({ layout, onBack, children }: AuthLayoutProps) {
   const insets = useSafeAreaInsets();
   const { decos, pet } = authLayouts[layout];
   const peek = pet === 'peek';
@@ -101,7 +113,32 @@ export function AuthLayout({ layout, children }: AuthLayoutProps) {
           <Pet expression="default" size={CORNER_SIZE} decorative />
         </View>
       )}
+      {onBack ? (
+        <View style={[styles.back, { top: insets.top + 12 }]}>
+          <BackButton onPress={onBack} />
+        </View>
+      ) : null}
     </PatternBackground>
+  );
+}
+
+/**
+ * Volver: no está en Figma. Círculo con el borde y el fondo de la tarjeta, para que se lea
+ * sobre el cuadrillé.
+ */
+function BackButton({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Volver"
+      onPress={onPress}
+      hitSlop={8}
+      className="rounded-full border-border-primary bg-background-surface p-2"
+      style={{ borderWidth: stroke.fine }}
+    >
+      <Ionicons name="chevron-back" size={24} color={colors['icon/primary']} />
+    </Pressable>
   );
 }
 
@@ -118,4 +155,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   corner: { position: 'absolute', right: 0 },
+  back: { position: 'absolute', left: 24 },
 });

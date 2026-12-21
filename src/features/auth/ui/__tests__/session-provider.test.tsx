@@ -1,4 +1,3 @@
-import type { Session } from '@supabase/supabase-js';
 import { act, render } from '@testing-library/react-native';
 import { useEffect } from 'react';
 
@@ -7,15 +6,15 @@ import type { AuthResult } from '../../data/auth-repository';
 import { SessionProvider, useSession } from '../session-provider';
 
 jest.mock('../../data/auth-repository', () => ({
-  resetPassword: jest.fn(),
+  verifyRecoveryCode: jest.fn(),
+  updatePassword: jest.fn(),
   signOut: jest.fn(),
   getSession: jest.fn(),
   onSessionChange: jest.fn(),
 }));
 
 const repo = jest.mocked(auth);
-const session = { access_token: 'token' } as Session;
-const input = { code: '123456', password: 'contraseña-nueva' };
+const passwordInput = { password: 'contraseña-nueva' };
 
 const probe = {} as { value: ReturnType<typeof useSession> };
 /** Guarda el contexto de cada render (en un efecto: el render no tiene efectos secundarios). */
@@ -34,6 +33,14 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+async function renderProvider() {
+  await render(
+    <SessionProvider>
+      <Probe />
+    </SessionProvider>,
+  );
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   repo.getSession.mockResolvedValue(null);
@@ -41,65 +48,69 @@ beforeEach(() => {
 });
 
 describe('SessionProvider: recuperación de contraseña', () => {
-  it('mantiene isRecoveringPassword durante el pedido y lo baja al terminar bien', async () => {
+  it('retiene las pantallas de acceso desde antes de verificar el código', async () => {
     const request = deferred<AuthResult>();
-    repo.resetPassword.mockReturnValue(request.promise);
-    await render(
-      <SessionProvider>
-        <Probe />
-      </SessionProvider>,
-    );
+    repo.verifyRecoveryCode.mockReturnValue(request.promise);
+    await renderProvider();
     expect(probe.value.isRecoveringPassword).toBe(false);
 
     let result: Promise<AuthResult>;
     await act(async () => {
-      result = probe.value.resetPassword('ana@mail.com', input);
+      result = probe.value.verifyRecoveryCode('ana@mail.com', '123456');
     });
+    // Durante el pedido: la sesión que crea verifyOtp no tiene que cambiar de pantalla.
     expect(probe.value.isRecoveringPassword).toBe(true);
 
     await act(async () => {
       request.resolve({ ok: true });
       await result;
     });
-    expect(repo.resetPassword).toHaveBeenCalledWith('ana@mail.com', input);
+    expect(repo.verifyRecoveryCode).toHaveBeenCalledWith('ana@mail.com', '123456');
+    expect(probe.value.isRecoveringPassword).toBe(true);
+  });
+
+  it('con el código mal deja de retener', async () => {
+    repo.verifyRecoveryCode.mockResolvedValue({
+      ok: false,
+      failure: { kind: 'field', field: 'code', message: 'El código venció.' },
+    });
+    await renderProvider();
+    await act(async () => {
+      await probe.value.verifyRecoveryCode('ana@mail.com', '000000');
+    });
     expect(probe.value.isRecoveringPassword).toBe(false);
   });
 
-  it('si falla con la sesión ya iniciada, sigue en recuperación para reintentar', async () => {
-    repo.resetPassword.mockResolvedValue({
+  it('al guardar la contraseña nueva termina la recuperación', async () => {
+    repo.verifyRecoveryCode.mockResolvedValue({ ok: true });
+    repo.updatePassword.mockResolvedValue({ ok: true });
+    await renderProvider();
+    await act(async () => {
+      await probe.value.verifyRecoveryCode('ana@mail.com', '123456');
+    });
+    await act(async () => {
+      await probe.value.updatePassword(passwordInput);
+    });
+    expect(repo.updatePassword).toHaveBeenCalledWith(passwordInput);
+    expect(probe.value.isRecoveringPassword).toBe(false);
+  });
+
+  it('si guardar falla, sigue en recuperación para reintentar', async () => {
+    repo.verifyRecoveryCode.mockResolvedValue({ ok: true });
+    repo.updatePassword.mockResolvedValue({
       ok: false,
       failure: { kind: 'field', field: 'password', message: 'Igual a la anterior.' },
     });
-    await render(
-      <SessionProvider>
-        <Probe />
-      </SessionProvider>,
-    );
-    repo.getSession.mockResolvedValue(session);
-
+    await renderProvider();
     await act(async () => {
-      await probe.value.resetPassword('ana@mail.com', input);
+      await probe.value.verifyRecoveryCode('ana@mail.com', '123456');
+    });
+    await act(async () => {
+      await probe.value.updatePassword(passwordInput);
     });
     expect(probe.value.isRecoveringPassword).toBe(true);
 
     await act(async () => probe.value.endPasswordRecovery());
-    expect(probe.value.isRecoveringPassword).toBe(false);
-  });
-
-  it('si el código falla (sin sesión), deja de estar en recuperación', async () => {
-    repo.resetPassword.mockResolvedValue({
-      ok: false,
-      failure: { kind: 'field', field: 'code', message: 'El código venció.' },
-    });
-    await render(
-      <SessionProvider>
-        <Probe />
-      </SessionProvider>,
-    );
-
-    await act(async () => {
-      await probe.value.resetPassword('ana@mail.com', input);
-    });
     expect(probe.value.isRecoveringPassword).toBe(false);
   });
 });

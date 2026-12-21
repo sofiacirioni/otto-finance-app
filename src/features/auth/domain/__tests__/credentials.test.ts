@@ -1,7 +1,9 @@
 import {
   emailSchema,
+  isCompleteCode,
   otpCodeSchema,
   resetPasswordSchema,
+  secondsUntil,
   signInSchema,
   signUpSchema,
   validateForm,
@@ -24,6 +26,23 @@ describe('otpCodeSchema', () => {
 
   it.each(['', '12345', '1234567', '12a456', '123 456'])('rechaza %p', (input) => {
     expect(otpCodeSchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe('isCompleteCode', () => {
+  it('solo con los 6 dígitos', () => {
+    expect(isCompleteCode('123456')).toBe(true);
+    expect(isCompleteCode('12345')).toBe(false);
+    expect(isCompleteCode('12a456')).toBe(false);
+  });
+});
+
+describe('secondsUntil', () => {
+  it('redondea hacia arriba y nunca es negativo', () => {
+    expect(secondsUntil(30_000, 0)).toBe(30);
+    expect(secondsUntil(30_000, 29_001)).toBe(1);
+    expect(secondsUntil(30_000, 30_000)).toBe(0);
+    expect(secondsUntil(30_000, 45_000)).toBe(0);
   });
 });
 
@@ -59,7 +78,6 @@ describe('validateForm', () => {
   it('pide que las dos contraseñas coincidan', () => {
     expect(
       validateForm(resetPasswordSchema, {
-        code: '123456',
         password: 'contraseña1',
         confirmPassword: 'contraseña2',
       }),
@@ -67,7 +85,6 @@ describe('validateForm', () => {
 
     expect(
       validateForm(resetPasswordSchema, {
-        code: '123456',
         password: 'contraseña1',
         confirmPassword: 'contraseña1',
       }).ok,

@@ -1,9 +1,14 @@
-import { createContext, use, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, use, useCallback, useMemo, useState, type PropsWithChildren } from 'react';
+
+/** Para qué se pidió el código: confirmar la cuenta nueva o restablecer la contraseña. */
+export type CodeFlow = 'signup' | 'recovery';
 
 type AuthFlowContextValue = {
-  /** Mail que se está registrando o recuperando, para las pantallas del código. */
+  /** Mail al que se mandó el código. */
   email: string;
-  setEmail: (email: string) => void;
+  flow: CodeFlow;
+  /** Se llama al mandar el código, antes de pasar a la pantalla de verificación. */
+  startCodeFlow: (flow: CodeFlow, email: string) => void;
 };
 
 const AuthFlowContext = createContext<AuthFlowContextValue | null>(null);
@@ -15,11 +20,18 @@ export function useAuthFlow(): AuthFlowContextValue {
 }
 
 /**
- * Pasa el mail entre las pantallas de acceso en memoria: como parámetro de la ruta quedaría
- * en la URL en web. Ver ADR 0007.
+ * Pasa el mail y el flujo entre las pantallas de acceso en memoria: como parámetro de la ruta
+ * el mail quedaría en la URL en web. Ver ADR 0007.
  */
 export function AuthFlowProvider({ children }: PropsWithChildren) {
-  const [email, setEmail] = useState('');
-  const value = useMemo(() => ({ email, setEmail }), [email]);
+  const [state, setState] = useState<{ email: string; flow: CodeFlow }>({
+    email: '',
+    flow: 'signup',
+  });
+  const startCodeFlow = useCallback(
+    (flow: CodeFlow, email: string) => setState({ flow, email }),
+    [],
+  );
+  const value = useMemo(() => ({ ...state, startCodeFlow }), [state, startCodeFlow]);
   return <AuthFlowContext value={value}>{children}</AuthFlowContext>;
 }

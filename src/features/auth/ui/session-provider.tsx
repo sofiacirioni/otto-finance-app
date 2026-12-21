@@ -17,15 +17,15 @@ type SessionContextValue = {
   session: Session | null;
   isLoading: boolean;
   /**
-   * `true` mientras se restablece la contraseña: verificar el código inicia la sesión antes de
-   * guardar la contraseña nueva, y las pantallas de acceso tienen que seguir visibles. Ver ADR 0007.
+   * `true` desde que se verifica el código de recuperación hasta que se guarda la contraseña
+   * nueva: el código inicia la sesión, pero las pantallas de acceso tienen que seguir visibles
+   * para la pantalla Nueva contraseña. Ver ADR 0007.
    */
   isRecoveringPassword: boolean;
-  resetPassword: (
-    email: string,
-    input: Pick<ResetPasswordInput, 'code' | 'password'>,
-  ) => Promise<AuthResult>;
-  /** Deja la recuperación a medias (la persona sale de la pantalla). */
+  verifyRecoveryCode: (email: string, code: string) => Promise<AuthResult>;
+  /** Guarda la contraseña nueva y termina la recuperación: la app pasa al home. */
+  updatePassword: (input: Pick<ResetPasswordInput, 'password'>) => Promise<AuthResult>;
+  /** Deja la recuperación a medias (la persona sale de Nueva contraseña). */
   endPasswordRecovery: () => void;
   signOut: typeof auth.signOut;
 };
@@ -60,12 +60,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
     };
   }, []);
 
-  const resetPassword = useCallback<SessionContextValue['resetPassword']>(async (email, input) => {
-    // Antes del pedido: la sesión que crea verifyOtp no tiene que cambiar de pantalla.
-    setIsRecoveringPassword(true);
-    const result = await auth.resetPassword(email, input);
-    // Si falló pero el código ya inició la sesión, la persona se queda para reintentar.
-    if (result.ok || !(await auth.getSession())) setIsRecoveringPassword(false);
+  const verifyRecoveryCode = useCallback<SessionContextValue['verifyRecoveryCode']>(
+    async (email, code) => {
+      // Antes del pedido: la sesión que crea verifyOtp no tiene que cambiar de pantalla.
+      setIsRecoveringPassword(true);
+      const result = await auth.verifyRecoveryCode(email, code);
+      // Con el código mal no se inició ninguna sesión: no hay nada que retener.
+      if (!result.ok) setIsRecoveringPassword(false);
+      return result;
+    },
+    [],
+  );
+
+  const updatePassword = useCallback<SessionContextValue['updatePassword']>(async (input) => {
+    const result = await auth.updatePassword(input);
+    // Si falla (por ejemplo, la misma contraseña de antes), la persona sigue para reintentar.
+    if (result.ok) setIsRecoveringPassword(false);
     return result;
   }, []);
 
@@ -76,11 +86,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
       session,
       isLoading,
       isRecoveringPassword,
-      resetPassword,
+      verifyRecoveryCode,
+      updatePassword,
       endPasswordRecovery,
       signOut: auth.signOut,
     }),
-    [session, isLoading, isRecoveringPassword, resetPassword, endPasswordRecovery],
+    [
+      session,
+      isLoading,
+      isRecoveringPassword,
+      verifyRecoveryCode,
+      updatePassword,
+      endPasswordRecovery,
+    ],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;
