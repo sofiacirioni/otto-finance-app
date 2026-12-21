@@ -2,32 +2,84 @@ import type { AuthError, Session } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
 
-import { authErrorMessage } from '../domain/auth-errors';
+import { classifyAuthError, classifyThrown, type AuthFailure } from '../domain/auth-errors';
+import type { ResetPasswordInput, SignInInput, SignUpInput } from '../domain/credentials';
 
-export type AuthResult = { ok: true } | { ok: false; error: string };
+export type AuthResult = { ok: true } | { ok: false; failure: AuthFailure };
 
-function toResult(error: AuthError | null): AuthResult {
-  return error ? { ok: false, error: authErrorMessage(error.code) } : { ok: true };
+const OK: AuthResult = { ok: true };
+
+function fromError(error: AuthError | null): AuthResult {
+  return error ? { ok: false, failure: classifyAuthError(error) } : OK;
 }
 
-/** Manda un código de un solo uso al mail. Crea el usuario si no existe. */
-export async function sendEmailCode(email: string): Promise<AuthResult> {
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: true },
+/** Corre un pedido a Supabase y convierte también lo que se lance en un `AuthResult`. */
+async function run(request: () => Promise<AuthResult>): Promise<AuthResult> {
+  try {
+    return await request();
+  } catch (thrown) {
+    return { ok: false, failure: classifyThrown(thrown) };
+  }
+}
+
+export function signIn({ email, password }: SignInInput): Promise<AuthResult> {
+  return run(async () =>
+    fromError((await supabase.auth.signInWithPassword({ email, password })).error),
+  );
+}
+
+/** Códigos con los que Supabase diría que el mail ya tiene cuenta. */
+const EXISTING_ACCOUNT_CODES = new Set(['user_already_exists', 'email_exists']);
+
+/**
+ * Crea la cuenta y Supabase manda el código de confirmación (plantilla Confirm signup).
+ * Nunca revela si el mail ya tiene cuenta (enumeración de cuentas, ADR 0007): en ese caso
+ * Supabase devuelve un usuario sin identidades y no manda código, y acá se responde igual
+ * que con un mail nuevo.
+ */
+export function signUp({ email, password }: SignUpInput): Promise<AuthResult> {
+  return run(async () => {
+    const { error } = await supabase.auth.signUp({ email, password });
+    if (error && EXISTING_ACCOUNT_CODES.has(error.code ?? '')) return OK;
+    return fromError(error);
   });
-  return toResult(error);
 }
 
-/** Verifica el código; si es correcto, Supabase guarda la sesión y dispara onAuthStateChange. */
-export async function verifyEmailCode(email: string, token: string): Promise<AuthResult> {
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
-  return toResult(error);
+/** Verifica el código de confirmación; si es correcto, Supabase inicia la sesión. */
+export function verifySignupCode(email: string, code: string): Promise<AuthResult> {
+  return run(async () =>
+    fromError((await supabase.auth.verifyOtp({ email, token: code, type: 'email' })).error),
+  );
 }
 
-export async function signOut(): Promise<AuthResult> {
-  const { error } = await supabase.auth.signOut();
-  return toResult(error);
+export function resendSignupCode(email: string): Promise<AuthResult> {
+  return run(async () => fromError((await supabase.auth.resend({ email, type: 'signup' })).error));
+}
+
+/** Manda el código para restablecer la contraseña (plantilla Reset password). */
+export function sendRecoveryCode(email: string): Promise<AuthResult> {
+  return run(async () => fromError((await supabase.auth.resetPasswordForEmail(email)).error));
+}
+
+/**
+ * Verifica el código de recuperación. Si es correcto, Supabase inicia la sesión: la contraseña
+ * nueva se guarda después, con `updatePassword` (ADR 0007).
+ */
+export function verifyRecoveryCode(email: string, code: string): Promise<AuthResult> {
+  return run(async () =>
+    fromError((await supabase.auth.verifyOtp({ email, token: code, type: 'recovery' })).error),
+  );
+}
+
+/** Guarda la contraseña nueva de la sesión iniciada con el código de recuperación. */
+export function updatePassword({
+  password,
+}: Pick<ResetPasswordInput, 'password'>): Promise<AuthResult> {
+  return run(async () => fromError((await supabase.auth.updateUser({ password })).error));
+}
+
+export function signOut(): Promise<AuthResult> {
+  return run(async () => fromError((await supabase.auth.signOut()).error));
 }
 
 export async function getSession(): Promise<Session | null> {

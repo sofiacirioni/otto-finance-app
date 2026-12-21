@@ -12,7 +12,13 @@ import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
 
 import { ThemeProvider } from '@/components/theme-provider';
-import { SessionProvider, useSession } from '@/features/auth';
+import {
+  AuthFlowProvider,
+  LoadingScreen,
+  SessionProvider,
+  useSession,
+  useSignOutRedirect,
+} from '@/features/auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,14 +26,16 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <SessionProvider>
-        <RootNavigator />
+        <AuthFlowProvider>
+          <RootNavigator />
+        </AuthFlowProvider>
       </SessionProvider>
     </ThemeProvider>
   );
 }
 
 function RootNavigator() {
-  const { session, isLoading } = useSession();
+  const { session, isLoading, isRecoveringPassword } = useSession();
   // Las claves tienen que coincidir con `fontFamilies` de tokens.ts.
   const [fontsLoaded, fontError] = useFonts({
     Fredoka_600SemiBold,
@@ -37,25 +45,38 @@ function RootNavigator() {
     Rubik_500Medium,
     Rubik_600SemiBold,
   });
-  // Si las fuentes fallan, seguir con las del sistema antes que dejar la app trabada en el splash.
+  // Si las fuentes fallan, seguir con las del sistema antes que dejar la app trabada.
   const isReady = !isLoading && (fontsLoaded || !!fontError);
+  // Mientras se restablece la contraseña hay sesión, pero no hay que dejar el formulario
+  // hasta guardar la contraseña nueva (ADR 0007).
+  const signedIn = !!session && !isRecoveringPassword;
+  // Al cerrar sesión, al login: no a la última pantalla de acceso que quedó en el historial.
+  useSignOutRedirect(signedIn);
 
-  // Mantener el splash hasta saber si hay sesión guardada y tener las fuentes, para no
-  // mostrar el login de más ni un salto de tipografía.
+  // El splash nativo da paso a la pantalla de carga de Figma, que no tiene textos: no
+  // depende de las fuentes.
   useEffect(() => {
-    if (isReady) SplashScreen.hide();
-  }, [isReady]);
+    SplashScreen.hide();
+  }, []);
 
-  if (!isReady) return null;
+  // Hasta saber si hay sesión guardada y tener las fuentes: así no aparece el login de más
+  // ni un salto de tipografía.
+  if (!isReady) return <LoadingScreen />;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-      <Stack.Protected guard={!session}>
+      <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+        <Stack.Screen name="verify" />
+        <Stack.Screen name="recover" />
+        <Stack.Screen name="new-password" />
       </Stack.Protected>
+      {/* Términos y Privacidad: se abren desde el registro y, más adelante, desde la app. */}
+      <Stack.Screen name="legal/[doc]" />
     </Stack>
   );
 }

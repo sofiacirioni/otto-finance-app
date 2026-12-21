@@ -1,6 +1,6 @@
 # 0001 — Auth con Supabase: código de un solo uso por mail
 
-- Estado: aceptada
+- Estado: reemplazada en parte por [ADR 0007](0007-auth-contrasena-y-codigos.md) (login con contraseña; los códigos por mail se mantienen)
 - Fecha: 2026-11-25
 
 ## Contexto
