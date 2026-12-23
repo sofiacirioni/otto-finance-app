@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 
 import { Text } from '@/components/text';
 import { FormCard, SecondaryButton, TextArea } from '@/components/ui';
@@ -76,14 +76,9 @@ function FormLayout({
   children: ReactNode;
 }) {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScreenLayout onBack={onBack} centered={centered}>
-        {children}
-      </ScreenLayout>
-    </KeyboardAvoidingView>
+    <ScreenLayout onBack={onBack} centered={centered} avoidKeyboard>
+      {children}
+    </ScreenLayout>
   );
 }
 
@@ -145,6 +140,9 @@ function AccountForm({ account, onDone, onArchivedChange }: AccountFormProps) {
   }
 
   function save() {
+    // Cerrar el teclado antes de enviar: si después aparece un error o se vuelve atrás, no queda
+    // abierto sobre una pantalla sin campos.
+    Keyboard.dismiss();
     const validation = validateAccountForm(values);
     if (!validation.ok) {
       setErrors(validation.errors);
