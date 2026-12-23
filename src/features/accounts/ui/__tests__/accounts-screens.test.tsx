@@ -149,7 +149,7 @@ describe('NewAccountScreen', () => {
 
   it('valida antes de enviar', async () => {
     await renderAt('/cuentas/nueva');
-    await type(screen.getByLabelText('Saldo de hoy'), 'mil');
+    await type(screen.getByLabelText('Saldo actual de la cuenta'), 'mil');
     await press(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(screen.getByText('Poné un nombre para la cuenta.')).toBeTruthy();
@@ -174,6 +174,21 @@ describe('NewAccountScreen', () => {
   });
 });
 
+describe('NewAccountScreen con error inesperado', () => {
+  it('dice que no se pudo guardar y deja reintentar', async () => {
+    mocked.createAccount
+      .mockResolvedValueOnce({ ok: false, failure: { kind: 'unexpected' } })
+      .mockResolvedValueOnce({ ok: true, value: BANCO });
+    await renderAt('/cuentas/nueva');
+    await type(screen.getByLabelText('Nombre'), 'Banco');
+    await press(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(screen.getByText('No pudimos guardar los cambios.')).toBeTruthy();
+    await press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(mocked.createAccount).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('EditAccountScreen', () => {
   it('carga la cuenta, no deja cambiar la moneda y guarda los cambios', async () => {
     mocked.getAccount.mockResolvedValue({ ok: true, value: detail() });
@@ -182,7 +197,7 @@ describe('EditAccountScreen', () => {
 
     const name = await screen.findByLabelText('Nombre');
     expect(name.props.value).toBe('Banco');
-    expect(screen.getByLabelText('Saldo de hoy').props.value).toBe('1.000');
+    expect(screen.getByLabelText('Saldo actual de la cuenta').props.value).toBe('1.000');
     expect(screen.getByRole('radio', { name: 'Dólares' }).props.accessibilityState).toMatchObject({
       disabled: true,
     });

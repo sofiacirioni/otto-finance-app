@@ -23,9 +23,12 @@ export function LoadingView() {
 export function LoadFailureView({
   failure,
   onRetry,
+  message = 'No pudimos cargar tus cuentas.',
 }: {
   failure: AccountFailure;
   onRetry: () => void;
+  /** Qué no se pudo hacer, para el error inesperado. */
+  message?: string;
 }) {
   if (failure.kind === 'network') {
     return (
@@ -41,7 +44,7 @@ export function LoadFailureView({
     <StateView
       type="error"
       title="Algo salió mal"
-      message={failure.kind === 'form' ? failure.message : 'No pudimos cargar tus cuentas.'}
+      message={failure.kind === 'form' ? failure.message : message}
       action={{ label: 'Reintentar', onPress: onRetry }}
     />
   );

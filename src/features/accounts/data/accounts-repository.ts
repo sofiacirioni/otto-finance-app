@@ -17,6 +17,8 @@ export type Result<T> = { ok: true; value: T } | { ok: false; failure: AccountFa
 
 /** Una respuesta de Supabase (`error` + `status`) pasada a falla de la app. */
 function failed(error: PostgrestErrorLike, status: number): { ok: false; failure: AccountFailure } {
+  // En desarrollo, el error real va a la consola de Metro: la pantalla solo dice "Algo salió mal".
+  if (__DEV__) console.warn('[cuentas] Supabase respondió con un error', status, error);
   return { ok: false, failure: accountFailure(classifyLedgerError({ ...error, status })) };
 }
 
@@ -26,7 +28,8 @@ const UNEXPECTED = { ok: false, failure: { kind: 'unexpected' } } as const;
 async function run<T>(request: () => Promise<Result<T>>): Promise<Result<T>> {
   try {
     return await request();
-  } catch {
+  } catch (thrown) {
+    if (__DEV__) console.warn('[cuentas] Falló un pedido', thrown);
     return UNEXPECTED;
   }
 }

@@ -166,6 +166,7 @@ function AccountForm({ account, onDone, onArchivedChange }: AccountFormProps) {
     return (
       <LoadFailureView
         failure={blocking.failure}
+        message="No pudimos guardar los cambios."
         onRetry={() => {
           setBlocking(null);
           blocking.retry();

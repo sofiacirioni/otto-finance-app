@@ -34,7 +34,7 @@ export type AccountDetail = z.infer<typeof accountDetailSchema>;
 
 /** La tarjeta de crédito pide lo que se debe, en positivo; el resto, el saldo. */
 export function openingBalanceLabel(type: AccountType): string {
-  return type === 'credit_card' ? '¿Cuánto debés?' : 'Saldo de hoy';
+  return type === 'credit_card' ? '¿Cuánto debés?' : 'Saldo actual de la cuenta';
 }
 
 /**

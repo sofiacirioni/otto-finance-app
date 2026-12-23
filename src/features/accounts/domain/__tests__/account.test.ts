@@ -52,7 +52,7 @@ describe('validateAccountForm', () => {
 describe('saldo inicial de una tarjeta', () => {
   it('cambia la pregunta del campo', () => {
     expect(openingBalanceLabel('credit_card')).toBe('¿Cuánto debés?');
-    expect(openingBalanceLabel('bank')).toBe('Saldo de hoy');
+    expect(openingBalanceLabel('bank')).toBe('Saldo actual de la cuenta');
   });
 
   it('el campo muestra la deuda en positivo', () => {
