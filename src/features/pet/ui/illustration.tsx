@@ -26,6 +26,19 @@ type IllustrationViewProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/**
+ * Margen extra, en unidades de Figma, alrededor del SVG exportado. Algunas formas se salen del
+ * propio export (el círculo izquierdo de Error llega a x ≈ −7.5 contando el trazo) y el viewBox
+ * las recortaba. Con este margen se dibujan enteras.
+ */
+export const ILLUSTRATION_BLEED = 12;
+
+/** viewBox del SVG exportado, ampliado con el margen extra. */
+export function illustrationViewBox(illustration: Illustration): string {
+  const b = ILLUSTRATION_BLEED;
+  return `${-b} ${-b} ${illustration.width + 2 * b} ${illustration.height + 2 * b}`;
+}
+
 /** Ancho en px del marco de una ilustración dibujada con alto `height`. */
 export function illustrationWidth(illustration: Illustration, height: number): number {
   return (illustration.frame.width * height) / illustration.frame.height;
@@ -43,10 +56,11 @@ export function illustrationBoxStyle(
 ): ViewStyle & { width: number; height: number } {
   const { frame } = illustration;
   const scale = height / frame.height;
-  const width = illustration.width * scale;
-  const fullHeight = illustration.height * scale;
-  const left = frame.x * scale;
-  const top = frame.y * scale;
+  const bleed = ILLUSTRATION_BLEED;
+  const width = (illustration.width + 2 * bleed) * scale;
+  const fullHeight = (illustration.height + 2 * bleed) * scale;
+  const left = (frame.x + bleed) * scale;
+  const top = (frame.y + bleed) * scale;
   const frameWidth = frame.width * scale;
   return {
     width,
@@ -65,11 +79,7 @@ export function IllustrationView({ illustration, height, style }: IllustrationVi
   const box = illustrationBoxStyle(illustration, height);
   return (
     <View pointerEvents="none" style={[box, style]}>
-      <Svg
-        width={box.width}
-        height={box.height}
-        viewBox={`0 0 ${illustration.width} ${illustration.height}`}
-      >
+      <Svg width={box.width} height={box.height} viewBox={illustrationViewBox(illustration)}>
         <Content />
       </Svg>
     </View>
