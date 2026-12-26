@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/ui';
@@ -13,6 +13,11 @@ type ScreenLayoutProps = {
   onBack?: () => void;
   /** Centra el contenido en la pantalla (estados vacíos). */
   centered?: boolean;
+  /**
+   * Con campos de texto: el contenido se corre para que el teclado no lo tape. El cuadrillé
+   * queda afuera y siempre ocupa toda la pantalla.
+   */
+  avoidKeyboard?: boolean;
   children: ReactNode;
 };
 
@@ -21,22 +26,40 @@ type ScreenLayoutProps = {
  * área segura. Abajo, las pestañas ya dejan lugar para la barra; acá solo se suma lo que
  * sobresale el +.
  */
-export function ScreenLayout({ onBack, centered = false, children }: ScreenLayoutProps) {
+export function ScreenLayout({
+  onBack,
+  centered = false,
+  avoidKeyboard = false,
+  children,
+}: ScreenLayoutProps) {
   const insets = useSafeAreaInsets();
+  const content = (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[
+        styles.content,
+        centered && styles.centered,
+        {
+          paddingTop: insets.top + (onBack ? 72 : 24),
+          paddingBottom: onBack ? insets.bottom + 24 : MENU_OVERLAP + 24,
+        },
+      ]}
+    >
+      {children}
+    </ScrollView>
+  );
   return (
     <PatternBackground>
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          centered && styles.centered,
-          {
-            paddingTop: insets.top + (onBack ? 72 : 24),
-            paddingBottom: onBack ? insets.bottom + 24 : MENU_OVERLAP + 24,
-          },
-        ]}
-      >
-        {children}
-      </ScrollView>
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView
+          style={styles.fill}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          {content}
+        </KeyboardAvoidingView>
+      ) : (
+        content
+      )}
       {onBack ? (
         <View style={[styles.back, { top: insets.top + 12 }]}>
           <BackButton onPress={onBack} />
@@ -47,6 +70,7 @@ export function ScreenLayout({ onBack, centered = false, children }: ScreenLayou
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 24 },
   centered: { justifyContent: 'center' },
   back: { position: 'absolute', left: 24 },

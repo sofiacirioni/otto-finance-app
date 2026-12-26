@@ -6,6 +6,13 @@ import { ProfileScreen } from '../profile-screen';
 
 const mockSignOut = jest.fn();
 
+const mockPush = jest.fn();
+
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useRouter: () => ({ push: mockPush }),
+}));
+
 jest.mock('@/features/auth', () => ({
   useSession: () => ({
     session: { user: { email: 'ana@mail.com' } },
@@ -42,6 +49,12 @@ describe('ProfileScreen', () => {
     expect(screen.getByRole('button', { name: 'Pepe' }).props.accessibilityState).toMatchObject({
       selected: true,
     });
+  });
+
+  it('abre Cuentas', async () => {
+    await renderProfile();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cuentas' }));
+    expect(mockPush).toHaveBeenCalledWith('/cuentas');
   });
 
   it('cierra sesión', async () => {

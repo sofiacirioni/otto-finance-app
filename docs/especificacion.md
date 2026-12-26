@@ -153,7 +153,7 @@ Repositorio con Expo y TypeScript, ESLint, Prettier, Jest y CI; `CLAUDE.md`; Sup
 - Navegación con la barra inferior; login, registro y recuperar contraseña.
 - Pendiente, después del primer build de desarrollo con EAS: login con Google y Apple. Apple es obligatorio en iOS si ofrecemos Google (App Store Review Guidelines 4.8).
 - Bienvenida: elegir mascota y crear la primera cuenta.
-- Cuentas: crear, editar y archivar (banco, billetera, efectivo, broker, tarjeta) con moneda, saldo inicial y color de etiqueta. Detalle con historial. Archivar requiere una migración (el esquema base no lo contempla) que se hace en esta misma tarea.
+- Cuentas: crear, editar y archivar (banco, billetera, efectivo, broker, tarjeta) con moneda, saldo inicial y color de etiqueta. Detalle con historial. El saldo inicial es una transacción de apertura y una cuenta archivada no acepta movimientos (ADR 0008).
 - Registrar en modo manual con la tarjeta (tipo, monto, descripción, categoría, cuenta, fecha).
 - Detalle de movimiento: editar y anular. Transferencias entre cuentas propias.
 - Cambio de moneda: Transferencia entre cuentas de distinta moneda con dos montos y cotización calculada, registrada con la categoría de conversión (ADR 0003).

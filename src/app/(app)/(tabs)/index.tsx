@@ -1,14 +1,3 @@
-import { ScreenLayout } from '@/features/navigation';
-import { StateView } from '@/features/pet';
+import { HomeScreen } from '@/features/home';
 
-export default function HomeScreen() {
-  return (
-    <ScreenLayout centered>
-      <StateView
-        type="empty"
-        title="Todavía no hay movimientos"
-        message="Tocá el + para registrar el primero."
-      />
-    </ScreenLayout>
-  );
-}
+export default HomeScreen;
