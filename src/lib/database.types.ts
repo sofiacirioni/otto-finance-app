@@ -276,7 +276,7 @@ export type Database = {
     };
     Enums: {
       account_type: 'bank' | 'wallet' | 'cash' | 'broker' | 'credit_card';
-      category_kind: 'income' | 'expense' | 'opening';
+      category_kind: 'income' | 'expense' | 'opening' | 'conversion';
       currency_code: 'ARS' | 'USD';
       transaction_source: 'manual' | 'import' | 'email' | 'assistant';
     };
@@ -391,7 +391,7 @@ export const Constants = {
   public: {
     Enums: {
       account_type: ['bank', 'wallet', 'cash', 'broker', 'credit_card'],
-      category_kind: ['income', 'expense', 'opening'],
+      category_kind: ['income', 'expense', 'opening', 'conversion'],
       currency_code: ['ARS', 'USD'],
       transaction_source: ['manual', 'import', 'email', 'assistant'],
     },
