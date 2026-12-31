@@ -3,12 +3,17 @@ import type { LedgerFailure } from '@/lib/ledger-errors';
 /**
  * Texto para mostrar cuando falla registrar, editar o anular un movimiento. `null` para las
  * fallas que no son un mensaje sino una pantalla (sin conexión o error inesperado, con
- * Reintentar).
+ * Reintentar). `action` distingue el alta (Registrar) de la edición de un movimiento guardado.
  */
-export function transactionErrorMessage(failure: LedgerFailure): string | null {
+export function transactionErrorMessage(
+  failure: LedgerFailure,
+  action: 'register' | 'edit' = 'edit',
+): string | null {
   switch (failure) {
     case 'account_archived':
-      return 'Desarchivá la cuenta para editar este movimiento.';
+      return action === 'register'
+        ? 'Esa cuenta está archivada. Elegí otra.'
+        : 'Desarchivá la cuenta para editar este movimiento.';
     case 'account_not_found':
       return 'Esa cuenta ya no existe.';
     case 'transaction_not_found':

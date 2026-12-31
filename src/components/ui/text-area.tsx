@@ -56,6 +56,10 @@ type TextAreaProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   elevated?: boolean;
   /** Mensaje de error: pinta el borde con `border/error` y lo muestra debajo del campo. */
   error?: string;
+  /** Texto fijo antes del valor, como el símbolo de la moneda en un monto ("$", "US$"). */
+  prefix?: string;
+  /** Clase de color del valor (y del prefijo cuando hay valor). Por defecto, `text/primary`. */
+  inputClassName?: string;
 };
 
 /** `textArea` de Figma: campo de texto con borde que cambia con el foco y con un error. */
@@ -65,6 +69,8 @@ export function TextArea({
   iconAccessibilityLabel,
   elevated = false,
   error,
+  prefix,
+  inputClassName = 'text-text-primary',
   onFocus,
   onBlur,
   ...inputProps
@@ -80,8 +86,17 @@ export function TextArea({
         className={textAreaClassNames({ focused, elevated, invalid })}
         style={{ borderWidth: stroke.fine }}
       >
+        {prefix ? (
+          <Text
+            variant="body"
+            className={inputProps.value ? inputClassName : 'text-text-secondary'}
+            accessible={false}
+          >
+            {prefix}
+          </Text>
+        ) : null}
         <TextInput
-          className="text-text-primary"
+          className={inputClassName}
           style={inputStyle}
           placeholderTextColor={colors['text/secondary']}
           selectionColor={colors['background/accent']}

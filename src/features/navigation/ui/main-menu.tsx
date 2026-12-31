@@ -1,4 +1,4 @@
-import { useRouter, type Href } from 'expo-router';
+import type { Href } from 'expo-router';
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,8 +33,15 @@ export const mainTabs: { name: MainTabName; href: Href }[] = [
   { name: 'mascota', href: '/mascota' },
 ];
 
-/** Ruta que abre el botón +. Está fuera de `(tabs)`: se apila encima de las pestañas. */
+/**
+ * Ruta que abre el botón +. Es una pestaña más de `(tabs)`, pero sin lugar propio en la barra:
+ * así la barra queda visible en Registrar (spec y Figma).
+ */
 export const registerHref: Href = '/registrar';
+export const registerTab: { name: 'registrar'; href: Href } = {
+  name: 'registrar',
+  href: registerHref,
+};
 
 /** Medidas del componente `menu` de Figma. */
 const MENU = { height: 68, optionsTop: 4, optionsHeight: 56, sidePadding: 10 };
@@ -49,8 +56,7 @@ const ADD_SIZE = 84;
  */
 export function MainMenu() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const { colors, themeName, mascotName } = useTheme();
+  const { themeName, mascotName } = useTheme();
 
   return (
     <View
@@ -74,22 +80,9 @@ export function MainMenu() {
             }}
           />
         </TabTrigger>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Registrar movimiento"
-          onPress={() => router.push(registerHref)}
-          style={styles.add}
-        >
-          <IconView
-            icon={menuIcons.add}
-            size={ADD_SIZE}
-            colors={{
-              fill: colors['background/accent'],
-              plus: colors['background/surface'],
-              border: colors['border/primary'],
-            }}
-          />
-        </Pressable>
+        <TabTrigger name={registerTab.name} asChild>
+          <AddButton />
+        </TabTrigger>
         <TabTrigger name="resumen" asChild>
           <MenuTab
             label="Resumen"
@@ -104,6 +97,29 @@ export function MainMenu() {
         </TabTrigger>
       </View>
     </View>
+  );
+}
+
+/** El + (abre Registrar). Figma no le da estado activo: se ve igual estando en Registrar. */
+function AddButton({ isFocused: _isFocused, ...props }: Omit<TabTriggerSlotProps, 'ref'>) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="button"
+      accessibilityLabel="Registrar movimiento"
+      style={styles.add}
+    >
+      <IconView
+        icon={menuIcons.add}
+        size={ADD_SIZE}
+        colors={{
+          fill: colors['background/accent'],
+          plus: colors['background/surface'],
+          border: colors['border/primary'],
+        }}
+      />
+    </Pressable>
   );
 }
 

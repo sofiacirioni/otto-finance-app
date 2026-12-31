@@ -109,4 +109,18 @@ describe('TextArea', () => {
     const { queryByText } = await renderInTheme(<TextArea placeholder="Email" />);
     expect(queryByText(/válido/)).toBeNull();
   });
+
+  it('el prefijo va en gris sin valor y toma el color del valor cuando hay', async () => {
+    const { getByText, rerender } = await renderInTheme(
+      <TextArea prefix="$" value="" inputClassName="text-status-negative" />,
+    );
+    expect(getByText('$').props.className).toContain('text-text-secondary');
+
+    await rerender(
+      <ThemeProvider>
+        <TextArea prefix="$" value="100" inputClassName="text-status-negative" />
+      </ThemeProvider>,
+    );
+    expect(getByText('$').props.className).toContain('text-status-negative');
+  });
 });

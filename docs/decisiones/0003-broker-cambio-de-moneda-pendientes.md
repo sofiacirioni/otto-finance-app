@@ -29,7 +29,7 @@ El ADR 0002 dejó tres temas fuera de alcance o abiertos: las tenencias del brok
   - Cotización: 1.200 ARS por USD.
 - **Categoría de conversión:** nuevo valor `conversion` en `category_kind`. Es una categoría del sistema, una por usuario (como "Saldo inicial"): no se crea, edita ni borra desde la app, y los reportes de gastos e ingresos la ignoran. Alcanza con una sola porque la moneda la lleva cada asiento, no la categoría; el ADR 0002 hablaba de "una por moneda", y esto lo reemplaza.
 - **Cotización fechada:** la cotización es el cociente entre los dos montos y su fecha es `occurred_at` de la transacción. No se guarda en una columna aparte: se deriva de los asientos, igual que los saldos, así no puede desincronizarse.
-- La migración (nuevo valor del enum, categoría por defecto para usuarios nuevos y existentes, políticas RLS como `opening`) se hace en la tarea de cambio de moneda de Etapa 1, con sus tests pgTAP.
+- La migración (nuevo valor del enum, categoría por defecto para usuarios nuevos y existentes, políticas RLS como `opening`) se hace en la tarea de cambio de moneda de Etapa 1, con sus tests pgTAP. Hecha junto con Registrar en modo manual: `20261226120000_categoria_conversion_enum.sql` y `20261226120100_categoria_conversion.sql` (la categoría se llama "Conversión de moneda"), con tests en `supabase/tests/database/conversion.test.sql`.
 
 ### 3. Pendientes del asistente
 
