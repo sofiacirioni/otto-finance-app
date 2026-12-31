@@ -65,6 +65,10 @@ Los íconos de la barra inferior (`home-icon`, `profile-icon`, `resume-icon`, `c
 
 Se generan en `src/features/navigation/ui/generated/menu-icons.tsx` y se dibujan con `IconView`. En Figma solo está el ícono de Otto: los otros temas lo usan hasta que existan los suyos (`petTabIcons` en `main-menu.tsx`).
 
+### Excepción: la cola del globo de diálogo
+
+La cola de `speech-bubble/izquierda` es un trazo de tres puntos con sombra sólida, y Figma exporta esa sombra como filtro, que el script no convierte. Se dibuja a mano en `src/features/pet/ui/speech-bubble.tsx` con las medidas del export, con los colores del tema y con la sombra como copia corrida del trazo (igual que `shadow-solid`). Si la cola cambia en Figma, hay que actualizar esas medidas.
+
 ### API
 
 - `Pet`, `Deco`, `PatternBackground` y `EmptyIllustration` toman la mascota del tema activo si no se les pasa `name`.

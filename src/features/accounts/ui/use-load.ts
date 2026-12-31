@@ -2,20 +2,19 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
 import type { AccountFailure } from '../domain/account';
-import type { Result } from '../data/accounts-repository';
 
-export type LoadState<T> =
-  | { status: 'loading' }
-  | { status: 'ready'; value: T }
-  | { status: 'failed'; failure: AccountFailure };
+export type LoadState<T, F = AccountFailure> =
+  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'failed'; failure: F };
+
+type LoadResult<T, F> = { ok: true; value: T } | { ok: false; failure: F };
 
 /**
  * Carga datos cada vez que la pantalla gana el foco (al entrar y al volver de otra), así una
  * cuenta recién creada o editada aparece sin recargar a mano. Mientras recarga, deja lo que
  * ya había para que la pantalla no parpadee.
  */
-export function useLoadOnFocus<T>(load: () => Promise<Result<T>>) {
-  const [state, setState] = useState<LoadState<T>>({ status: 'loading' });
+export function useLoadOnFocus<T, F = AccountFailure>(load: () => Promise<LoadResult<T, F>>) {
+  const [state, setState] = useState<LoadState<T, F>>({ status: 'loading' });
   const requestRef = useRef(0);
 
   const reload = useCallback(() => {

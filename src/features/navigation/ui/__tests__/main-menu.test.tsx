@@ -48,7 +48,7 @@ const renderApp = () =>
       '(tabs)/perfil': () => <Text>Pantalla Perfil</Text>,
       '(tabs)/resumen': () => <Text>Pantalla Resumen</Text>,
       '(tabs)/mascota': () => <Text>Pantalla Mascota</Text>,
-      registrar: () => <Text>Pantalla Registrar</Text>,
+      '(tabs)/registrar': () => <Text>Pantalla Registrar</Text>,
     },
     { initialUrl: '/' },
   );
@@ -78,13 +78,26 @@ describe('MainMenu', () => {
     expect(tab('Inicio').props.accessibilityState).toMatchObject({ selected: false });
   });
 
-  it('el + abre Registrar encima de las pestañas', async () => {
+  it('el + abre Registrar con la barra visible y ninguna pestaña activa', async () => {
     const router = await renderApp();
     await act(async () =>
       fireEvent.press(screen.getByRole('button', { name: 'Registrar movimiento' })),
     );
     expect(router.getPathname()).toBe('/registrar');
     expect(screen.getByText('Pantalla Registrar')).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(4);
+    for (const t of screen.getAllByRole('tab')) {
+      expect(t.props.accessibilityState).toMatchObject({ selected: false });
+    }
+  });
+
+  it('desde Registrar se vuelve a una pestaña con la barra', async () => {
+    const router = await renderApp();
+    await act(async () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Registrar movimiento' })),
+    );
+    await act(async () => fireEvent.press(tab('Resumen')));
+    expect(router.getPathname()).toBe('/resumen');
   });
 
   it('la pestaña de la mascota lleva el nombre del tema', async () => {
